@@ -1,0 +1,325 @@
+<!-- Payment Plan Container -->
+<div class="container-fluid payment-plan-container">
+  <!-- <h2 class="text-center"> {{ installmentPlans[0]?.projectName }} Payment Plan </h2> -->
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border text-success" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="hasError" class="alert alert-danger text-center">
+    Error loading installment plans. Please try again later.
+  </div>
+
+  <!-- Upper Table (Payment Plan Details) -->
+  <div
+    *ngIf="!isLoading && !hasError && installmentPlans.length > 0"
+    class="payment-plan-box"
+  >
+    <h2 class="payment-plan-title" id="title">PAYMENT PLAN</h2>
+
+    <div class="project-name" id="projectName">
+      <h1>{{ installmentPlans[0]?.projectName }}</h1>
+    </div>
+
+    <table class="payment-table upper-table" id="customUperTable">
+      <tr>
+        <td>Block</td>
+        <td>{{ installmentPlans[0]?.blockName }}</td>
+      </tr>
+      <tr>
+        <td>Unit Description</td>
+        <td>{{ installmentPlans[0]?.propertyDescription }}</td>
+      </tr>
+      <tr>
+        <td>Property Type</td>
+        <td>{{ installmentPlans[0]?.propertyDetailsTitle }}</td>
+      </tr>
+      <!-- <tr>
+              <td>Apartment Layout</td>
+              <td>2 BHK Type - A</td>
+          </tr> -->
+      <tr>
+        <td>Area (in Sq.Ft)</td>
+        <td>{{ installmentPlans[0]?.areaName }}</td>
+      </tr>
+      <!-- <tr>
+              <td>View</td>
+              <td>Skyscrapers View and Community View</td>
+          </tr> -->
+      <tr>
+        <td>Total Price</td>
+        <td>PKR {{ installmentPlans[0]?.salesPrice }}</td>
+      </tr>
+      <tr>
+        <td>Status</td>
+        <td>{{ installmentPlans[0]?.status }}</td>
+      </tr>
+    </table>
+
+    <div *ngIf="isCustom === 'custom'; else standardView">
+      <!-- Custom payment plan editor -->
+      <div class="custom-plan-editor">
+        <h3>Create Your Payment Plan</h3>
+
+        <div class="alert alert-danger" *ngIf="totalError">
+          Total installment amount ({{
+            getCustomTotal() | number : "1.0-0"
+          }}
+          PKR) must equal sales price ({{
+            installmentPlans[0]?.salesPrice | number : "1.0-0"
+          }}
+          PKR)
+        </div>
+
+        <div class="form-group row">
+          <label class="col-sm-3 col-form-label">Number of Installments</label>
+          <div class="col-sm-3">
+            <input
+              type="number"
+              [(ngModel)]="customInstallmentCount"
+              min="1"
+              class="form-control"
+              (change)="updateCustomPlan()"
+            />
+          </div>
+        </div>
+
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Instl#</th>
+              <th>Description</th>
+              <th>Date</th>
+              <th>Percentage</th>
+              <th>Amount (PKR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let installment of customInstallments; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>
+                <input
+                  type="text"
+                  [(ngModel)]="installment.description"
+                  class="form-control"
+                />
+              </td>
+              <td>
+                <input
+                  type="date"
+                  [(ngModel)]="installment.dueDate"
+                  class="form-control"
+                  (change)="calculatePercentages()"
+                />
+              </td>
+              <td>{{ installment.percentage | number : "1.2-2" }}%</td>
+              <td>
+                <input
+                  type="number"
+                  [(ngModel)]="installment.amount"
+                  class="form-control"
+                  (change)="calculatePercentages()"
+                />
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3"><strong>Grand Total</strong></td>
+              <td>
+                <strong
+                  >{{ getCustomTotalPercentage() | number : "1.2-2" }}%</strong
+                >
+              </td>
+              <td>
+                <strong>{{ getCustomTotal() | number : "1.0-0" }} PKR</strong>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="text-center mt-3">
+          <button class="btn btn-primary mr-2" (click)="updateCustomPlan()">
+            Update Plan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview of custom plan (hidden until printed) -->
+    <div class="custom-plan-preview" id="customPlanPrint" style="display: none">
+      <table class="payment-table">
+        <thead>
+          <tr>
+            <th>Instl#</th>
+            <th>Description</th>
+            <th>Date</th>
+            <th>Percentage</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let installment of customInstallments; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ installment.description }}</td>
+            <td>{{ installment.dueDate | date : "dd-MMM-yyyy" }}</td>
+            <td>{{ installment.percentage | number : "1.2-2" }}%</td>
+            <td>{{ installment.amount | number : "1.0-0" }} PKR</td>
+          </tr>
+        </tbody>
+        <!-- <tfoot>
+          <tr>
+            <td colspan="2"><strong>Grand Total</strong></td>
+            <td>
+              <strong
+                >{{ getCustomTotalPercentage() | number : "1.2-2" }}%</strong
+              >
+            </td>
+            <td>
+              <strong>{{ getCustomTotal() | number : "1.0-0" }} PKR</strong>
+            </td>
+          </tr>
+        </tfoot> -->
+      </table>
+      <table class="payment-table">
+        <thead style="visibility: collapse">
+          <tr>
+            <th>#</th>
+            <th>Description</th>
+            <th>Date</th>
+            <th>Percentage</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tr>
+          <td colspan="3"><strong>Grand Total</strong></td>
+          <td>
+            <strong
+              >{{ getCustomTotalPercentage() | number : "1.2-2" }}%</strong
+            >
+          </td>
+          <td>
+            <strong>{{ getCustomTotal() | number : "1.0-0" }} PKR</strong>
+          </td>
+        </tr>
+      </table>
+      <div *ngIf="isCustom === 'custom'" class="not-approved">
+        This Plan is not approved by company
+      </div>
+    </div>
+  </div>
+  <!-- <div class="footer-note">
+          *Registration through Cheque in the Name of: <b>Your Company Name</b>
+      </div> -->
+  <ng-template #standardView>
+    <!-- Installment Plans Table -->
+    <table class="payment-table">
+      <thead>
+        <tr>
+          <th>Instl#</th>
+          <th>Description</th>
+          <th>Date</th>
+
+          <th>Percentage</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let plan of installmentPlans; let i = index">
+          <td>{{ plan.sNo }}</td>
+          <td>{{ plan.description }}</td>
+          <td>{{ installmentDates[i] | date : "dd-MMM-yyyy" }}</td>
+          <td>{{ formatDuePercentage(plan.due) }}</td>
+          <td>{{ plan.amount | number : "1.0-0" }} PKR</td>
+        </tr>
+      </tbody>
+      <!-- <tfoot>
+        <tr>
+          <td colspan="2"><strong>Grand Total</strong></td>
+          <td><strong>100%</strong></td>
+          <td>
+            <strong>{{ getTotalAmount() | number : "1.0-0" }} PKR</strong>
+          </td>
+        </tr>
+      </tfoot> -->
+    </table>
+    <table class="payment-table">
+      <thead style="visibility: collapse">
+        <tr>
+          <th>#</th>
+          <th>Description</th>
+          <th>Date</th>
+          <th>Percentage</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tfoot>
+        <tr>
+          <td colspan="3"><strong>Grand Total</strong></td>
+          <td><strong>100%</strong></td>
+          <td>
+            <strong>{{ getTotalAmount() | number : "1.0-0" }} PKR</strong>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </ng-template>
+</div>
+
+<div></div>
+
+<!-- Checkbox to include/exclude floor plan in print -->
+<div class="form-check mb-3 check-button">
+  <input
+    class="form-check-input"
+    type="checkbox"
+    id="includeFloorPlan"
+    [(ngModel)]="includeFloorPlan"
+  />
+  <label class="form-check-label" for="includeFloorPlan">
+    Include Floor Plan Image in Print
+  </label>
+</div>
+
+<!-- Floor Plan Image Section -->
+<div *ngIf="includeFloorPlan" id="floorPlanImage">
+  <div *ngIf="installmentPlans.length > 0" class="text-center">
+    <h4 class="text-center">Floor Plan Image</h4>
+
+    <!-- Conditional display of floor plan section -->
+    <div>
+      <ng-container *ngIf="installmentPlans[0].fileUpload; else noImage">
+        <img
+          [src]="getFullFilePath(installmentPlans[0].fileUpload)"
+          alt="Installment Plan Image"
+          class="payment-plan-image"
+        />
+      </ng-container>
+      <ng-template #noImage>
+        <p>No floor plan image available</p>
+      </ng-template>
+    </div>
+  </div>
+</div>
+<!-- Print Button (not printed) -->
+<div
+  *ngIf="isCustom === 'custom'; else printButton"
+  class="text-center mt-4 print-button"
+>
+  <button
+    class="btn btn-success"
+    (click)="printCustomPlan()"
+    [disabled]="totalError"
+  >
+    Print Plan
+  </button>
+</div>
+<ng-template #printButton>
+  <div class="text-center mt-4 print-button">
+    <button class="btn btn-success" (click)="printPage()">Print</button>
+  </div>
+</ng-template>

@@ -1,0 +1,479 @@
+<div class="main-content app-content">
+  <div class="container-fluid py-5">
+    <div class="container">
+      <h2 class="mb-4 text-center">Requests Overview</h2>
+
+      <div class="card mb-5 shadow">
+        <div class="card-header bg-primary">
+          <h3 class="card-title">Smtp Settings</h3>
+        </div>
+        <form #smtpForm="ngForm" (ngSubmit)="saveSmtpEmail()" novalidate>
+          <div class="card-body">
+            <div class="row">
+              <!-- Domain Email -->
+              <!-- <div class="col-md-6 mb-3">
+                <label for="domainEmail" class="form-label">Domain Email</label>
+                <input
+                  type="email"
+                  id="domainEmail"
+                  name="domainEmail"
+                  class="form-control"
+                  [(ngModel)]="model.domainEmail"
+                  required
+                  email
+                  #domainEmail="ngModel"
+                  placeholder="e.g., info@yourcompany.com"
+                />
+                <div
+                  *ngIf="domainEmail.invalid && domainEmail.touched"
+                  class="text-danger"
+                >
+                  <div *ngIf="domainEmail.errors?.['required']">
+                    Email is required.
+                  </div>
+                  <div *ngIf="domainEmail.errors?.['email']">
+                    Invalid email format.
+                  </div>
+                </div>
+              </div> -->
+
+              <!-- SMTP Server -->
+              <div class="col-md-6 mb-3">
+                <label for="smtpServer" class="form-label">SMTP Server</label>
+                <input
+                  type="text"
+                  id="smtpServer"
+                  name="smtpServer"
+                  class="form-control"
+                  [(ngModel)]="model.smtpServer"
+                  required
+                  #smtpServer="ngModel"
+                  placeholder="e.g., smtp.yourcompany.com"
+                />
+                <div
+                  *ngIf="smtpServer.invalid && smtpServer.touched"
+                  class="text-danger"
+                >
+                  <div *ngIf="smtpServer.errors?.['required']">
+                    SMTP Server is required.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Port -->
+              <div class="col-md-6 mb-3">
+                <label for="port" class="form-label">Port</label>
+                <input
+                  type="number"
+                  id="port"
+                  name="port"
+                  class="form-control"
+                  [(ngModel)]="model.port"
+                  required
+                  #port="ngModel"
+                  placeholder="e.g., 587"
+                />
+                <div *ngIf="port.invalid && port.touched" class="text-danger">
+                  <div *ngIf="port.errors?.['required']">Port is required.</div>
+                </div>
+              </div>
+
+              <!-- Username -->
+              <div class="col-md-6 mb-3">
+                <label for="username" class="form-label"
+                  >Username (Email)</label
+                >
+                <input
+                  type="email"
+                  id="username"
+                  name="username"
+                  class="form-control"
+                  [(ngModel)]="model.username"
+                  required
+                  email
+                  #username="ngModel"
+                  placeholder="e.g., invite@yourcompany.com"
+                />
+                <div
+                  *ngIf="username.invalid && username.touched"
+                  class="text-danger"
+                >
+                  <div *ngIf="username.errors?.['required']">
+                    Username is required.
+                  </div>
+                  <div *ngIf="username.errors?.['email']">
+                    Must be a valid email.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Password -->
+              <div class="col-md-6 mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="form-control"
+                  [(ngModel)]="model.password"
+                  required
+                  #password="ngModel"
+                  placeholder="Enter SMTP password"
+                />
+                <div
+                  *ngIf="password.invalid && password.touched"
+                  class="text-danger"
+                >
+                  <div *ngIf="password.errors?.['required']">
+                    Password is required.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary mt-3" [disabled]="smtpForm.invalid">
+              Save SMTP Settings
+            </button>
+          </div>
+        </form>
+      </div>
+      <!-- BDM Change Requests Section -->
+      <div class="card mb-5 shadow">
+        <div class="card-header bg-primary">
+          <h3 class="card-title">BDM Change Requests</h3>
+        </div>
+        <div class="card-body">
+          <table class="table table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Requested BDM</th>
+                <th>Reason</th>
+                <th>Requested On</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let request of bdmChangeRequests">
+                <td>{{ request.id }}</td>
+                <td>{{ request.name }}</td>
+                <td>{{ request.requestedBDM }}</td>
+                <td>{{ request.reason }}</td>
+                <td>{{ request.requestedOn }}</td>
+                <td>
+                  <span
+                    [ngClass]="{
+                      'badge bg-warning': request.status === 'pending',
+                      'badge bg-success': request.status === 'approved',
+                      'badge bg-danger': request.status === 'declined'
+                    }"
+                    >{{ request.status }}</span
+                  >
+                </td>
+                <td>
+                  <button
+                    (click)="
+                      updateBdmChangeRequestStatus(request.id, 'approved')
+                    "
+                    class="btn btn-sm btn-success me-2"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    (click)="
+                      updateBdmChangeRequestStatus(request.id, 'declined')
+                    "
+                    class="btn btn-sm btn-danger me-2"
+                  >
+                    Decline
+                  </button>
+                  <button
+                    (click)="deleteBDMChangeRequest(request.id)"
+                    class="btn btn-sm btn-warning"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Event Reports Section -->
+      <div class="card mb-5 shadow">
+        <div class="card-header bg-primary">
+          <h3 class="card-title">Event Requests</h3>
+        </div>
+        <div class="card-body">
+          <table class="table table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>Event ID</th>
+                <th>User ID</th>
+                <th>Requested By</th>
+                <th>Title</th>
+                <th>Date</th>
+                <th>City</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let event of eventReports">
+                <td>{{ event.eventId }}</td>
+                <td>{{ event.userid }}</td>
+                <td>{{ event.requestedBy }}</td>
+                <td>{{ event.eventTitle }}</td>
+                <td>{{ event.dateOfEvent }}</td>
+                <td>{{ event.city }}</td>
+                <td>
+                  <span
+                    [ngClass]="{
+                      'badge bg-warning':
+                        event.status === null ||
+                        event.status === '0' ||
+                        event.status === '',
+                      'badge bg-success': event.status === 'approved',
+                      'badge bg-danger': event.status === 'declined'
+                    }"
+                  >
+                    {{
+                      event.status === null ||
+                      event.status === "Pending" ||
+                      event.status === "0" ||
+                      event.status === ""
+                        ? "Pending"
+                        : event.status
+                    }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    (click)="updateEventReportStatus(event.eventId, 'approved')"
+                    class="btn btn-sm btn-success me-2"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    (click)="updateEventReportStatus(event.eventId, 'declined')"
+                    class="btn btn-sm btn-danger me-2"
+                  >
+                    Decline
+                  </button>
+                  <button
+                    (click)="deleteEventReport(event.eventId)"
+                    class="btn btn-sm btn-warning"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Realtors Section -->
+      <div class="card shadow">
+        <div class="card-header bg-primary">
+          <h3 class="card-title mb-0">Realtor Login Request</h3>
+        </div>
+        <div class="card-body table-responsive">
+          <table class="table table-hover align-middle text-nowrap">
+            <thead class="table-dark text-center">
+              <tr>
+                <th>Name</th>
+                <th>Office Address</th>
+                <th>Contact No</th>
+                <th>Company Name</th>
+                <th>Email</th>
+                <th>CNIC Image</th>
+                <th>Office Image</th>
+                <th>Declined Reason</th>
+                <th>Social Media</th>
+                <th>Status</th>
+
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let realtor of realtors"
+                class="align-middle text-center"
+              >
+                <td>{{ realtor.realtorName }}</td>
+                <td>{{ realtor.officeAddress }}</td>
+                <td>{{ realtor.contactNo }}</td>
+                <td>{{ realtor.companyName }}</td>
+                <td>{{ realtor.email }}</td>
+                <td>
+                  <ng-container *ngIf="realtor.cnicImage; else noImage">
+                    <img
+                      [src]="getFullImageUrl(realtor.cnicImage)"
+                      alt="CNIC"
+                      class="img-thumbnail"
+                      style="width: 50px; height: auto; cursor: pointer"
+                      (click)="openModal(getFullImageUrl(realtor.cnicImage))"
+                    />
+                  </ng-container>
+                  <ng-template #noImage>-</ng-template>
+                </td>
+                <td>
+                  <ng-container *ngIf="realtor.officeImage; else noOfficeImage">
+                    <img
+                      [src]="getFullImageUrl(realtor.officeImage)"
+                      alt="Office"
+                      class="img-thumbnail"
+                      style="width: 50px; height: auto; cursor: pointer"
+                      (click)="openModal(getFullImageUrl(realtor.officeImage))"
+                    />
+                  </ng-container>
+                  <ng-template #noOfficeImage>-</ng-template>
+                </td>
+                <td
+                  style="
+                    max-width: 200px;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                  "
+                  [title]="realtor.declineReason"
+                >
+                  {{ realtor.declineReason || "-" }}
+                </td>
+
+                <td style="max-width: 200px">
+                  <ul class="list-unstyled mb-0 text-start">
+                    <li
+                      *ngFor="let link of realtor.socialLinks.split(',')"
+                      style="
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                      "
+                    >
+                      <a
+                        [href]="link.trim()"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {{ link.trim() }}
+                      </a>
+                    </li>
+                  </ul>
+                </td>
+
+                <!-- In your template -->
+                <td>
+                  <span
+                    class="badge"
+                    [ngClass]="getRealtorBadgeClass(realtor.approved)"
+                  >
+                    {{ getRealtorStatusText(realtor.approved) }}
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="d-flex flex-column gap-1">
+                    <button
+                      (click)="updateRealtorStatus(realtor.serialNo, 'True')"
+                      class="btn btn-sm btn-success"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      (click)="openDeclineModal(realtor.serialNo)"
+                      class="btn btn-sm btn-danger"
+                      data-bs-toggle="modal"
+                      data-bs-target="#declineReasonModal"
+                    >
+                      Decline
+                    </button>
+                    <button
+                      (click)="deleteRealtor(realtor.serialNo)"
+                      class="btn btn-sm btn-warning"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <!-- Image Modal -->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-body text-center">
+            <img [src]="modalImageUrl" alt="Full Image" class="img-fluid" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decline Reason Modal -->
+    <div
+      class="modal fade"
+      id="declineReasonModal"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <form
+            (ngSubmit)="updateRealtorStatus(selectedRealtorId, 'False')"
+            #declineForm="ngForm"
+          >
+            <div class="modal-header bg-danger text-white">
+              <h5 class="modal-title">Decline Reason</h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <label for="reason" class="form-label"
+                  >Reason for Decline</label
+                >
+                <textarea
+                  id="reason"
+                  class="form-control"
+                  [(ngModel)]="declineReason"
+                  name="reason"
+                  required
+                  rows="4"
+                ></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="submit"
+                class="btn btn-danger"
+                [disabled]="!declineForm.form.valid"
+              >
+                Submit
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

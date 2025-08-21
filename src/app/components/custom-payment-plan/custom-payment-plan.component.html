@@ -1,0 +1,94 @@
+<div class="container-fluid payment-plan-container">
+  <div class="container mt-4" *ngIf="customDetails">
+    <h2 class="text-center">Custom Payment Plan</h2>
+
+    <div class="alert alert-info text-center">
+      This plan is <strong>Not Approved by Admin</strong>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <tr>
+          <th>Project</th>
+          <td>{{ customDetails.projectSerialNo }}</td>
+        </tr>
+        <tr>
+          <th>Sales Price</th>
+          <td>{{ totalAmount | number : "1.0-0" }} PKR</td>
+        </tr>
+        <tr>
+          <th>Financial Year</th>
+          <td>{{ customDetails.financialYear }}</td>
+        </tr>
+      </table>
+    </div>
+
+    <form [formGroup]="customPlanForm">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Percentage</th>
+            <th>Amount</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody formArrayName="plans">
+          <tr
+            *ngFor="let plan of plans.controls; let i = index"
+            [formGroupName]="i"
+          >
+            <td>{{ i + 1 }}</td>
+            <td>
+              <input type="date" formControlName="date" class="form-control" />
+            </td>
+            <td>
+              <input
+                type="number"
+                formControlName="percentage"
+                class="form-control"
+              />
+            </td>
+            <td>
+              {{
+                getInstallmentAmount(plan.value.percentage) | number : "1.0-0"
+              }}
+              PKR
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                (click)="removeInstallment(i)"
+              >
+                Remove
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="text-end mb-3">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="addInstallment()"
+        >
+          Add Installment
+        </button>
+      </div>
+    </form>
+
+    <div class="alert alert-danger" *ngIf="warningMessage && submitted">
+      {{ warningMessage }}
+    </div>
+
+    <div class="text-center mt-4">
+      <h4>Total Percentage: {{ totalPercentage }}%</h4>
+      <button class="btn btn-success" (click)="printPage()">
+        Print Custom Plan
+      </button>
+    </div>
+  </div>
+</div>
