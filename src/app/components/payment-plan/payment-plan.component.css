@@ -137,3 +137,11 @@
     display: none;
   }
 }
+.fs-10 {
+  font-size: 0.9rem !important;
+    font-weight: bold;
+}
+.fs-10-normal {
+  font-size: 0.75rem !important;
+  
+}

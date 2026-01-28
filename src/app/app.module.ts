@@ -42,6 +42,7 @@ import { BookingsComponent } from './components/bookings/bookings.component';
 import { JwtInterceptor } from './interceptors/jwt.interceptor';
 import { RequestsComponent } from './components/requests/requests.component';
 import { CustomPaymentPlanComponent } from './components/custom-payment-plan/custom-payment-plan.component';
+import { AccountingFormatDirective } from './directive/accounting-format.directive';
 
 
 
@@ -96,7 +97,8 @@ import { CustomPaymentPlanComponent } from './components/custom-payment-plan/cus
     NgxIntlTelInputModule,
     NgxMaskDirective,
     NgxMaskPipe,
-    AgGridAngular
+    AgGridAngular,
+    AccountingFormatDirective
   
     
    

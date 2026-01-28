@@ -5,6 +5,8 @@ import { ProjectService } from '../../services/project-inventory.service';
 import { ActivatedRoute } from '@angular/router';
 import { ConfigService } from '../../services/config.service';
 
+import { PdfService } from '../../services/pdf.service';
+
 @Component({
   selector: 'app-payment-plan',
   templateUrl: './payment-plan.component.html',
@@ -24,7 +26,7 @@ export class PaymentPlanComponent implements OnInit{
   installmentDates: Date[] = [];
   startDate: Date = new Date('2024-10-05');
   baseUrl: string;
-
+  data:any;
 
   isCustom:string ;
   customizePrint: boolean = true;
@@ -35,9 +37,30 @@ export class PaymentPlanComponent implements OnInit{
   salesPrice: number = 0;
   
 
-  constructor(private projectService: ProjectService, private route: ActivatedRoute,private paymentPlanService : PaymentPlanService,private configService: ConfigService) {
+  constructor(private pdfService:PdfService, private projectService: ProjectService, private route: ActivatedRoute,private paymentPlanService : PaymentPlanService,private configService: ConfigService) {
     this.baseUrl = this.configService.getBaseUrl();
     this.isCustom = localStorage.getItem('isCustom') || '';
+    this.data={};
+    this.data.Area=0;
+    this.data.Areavalue=0;
+    this.data.Discount=0;
+    this.data.DPInstallment=0;
+    this.data.MonthlyInstallment=0;
+    this.data.DPType="1";
+    this.data.DPValue=0;
+    this.data.InstallmentType="";
+    this.data.InstallmentValue=0;
+    this.data.PossessionMonth=0;
+    this.data.BallonPaymentMode="";
+    this.data.BeforePossessionMonth=0;
+    this.data.StartingDate=new Date().toISOString().split('T')[0];
+  }
+generatePDF() {
+    this.pdfService.generatePaymentPlanPDF(
+      this.data,
+      this.installmentPlans,
+      this.customInstallments
+    );
   }
 
   ngOnInit(): void {
@@ -66,27 +89,303 @@ export class PaymentPlanComponent implements OnInit{
   }
 
   initializeCustomPlan() {
-    // Initialize with default installments
-    const equalAmount = Math.floor(this.salesPrice / this.customInstallmentCount);
-    const remainder = this.salesPrice % this.customInstallmentCount;
+    // // Initialize with default installments
+    // const equalAmount = Math.floor(this.salesPrice / this.customInstallmentCount);
+    // const remainder = this.salesPrice % this.customInstallmentCount;
     
-    this.customInstallments = Array(this.customInstallmentCount).fill(0).map((_, i) => ({
-      amount: i === this.customInstallmentCount - 1 ? equalAmount + remainder : equalAmount,
-      dueDate: this.calculateFutureDate(i + 1),
-      percentage: 0
-    }));
+    // this.customInstallments = Array(this.customInstallmentCount).fill(0).map((_, i) => ({
+    //   amount: i === this.customInstallmentCount - 1 ? equalAmount + remainder : equalAmount,
+    //   dueDate: this.calculateFutureDate(i + 1),
+    //   percentage: 0
+    // }));
     
-    this.calculatePercentages();
+    // this.calculatePercentages();
   }
 
 
    calculateFutureDate(months: number): string {
-    const date = new Date();
+   
+    const date = new Date(this.data.StartingDate);
     date.setMonth(date.getMonth() + months);
     return date.toISOString().split('T')[0];
   }
 
+ async addDPInstallment(){
+  this.customInstallments=[];
+ if(this.data.DPInstallment>0){
+        for (let i = 0; i < this.data.DPInstallment; i++) {
+          let description="";
+          let value=0;
+          let dppecentange=0;
+          if(this.data.DPType=="1"){
+            dppecentange=this.data.DPValue/this.data.DPInstallment;
+           value=this.data.Areavalue*dppecentange/100;            
+          }
+          else if(this.data.DPType=="2"){
+            value=this.data.DPValue/this.data.DPInstallment;
+           dppecentange=value/this.data.Areavalue*100;            
+          }
+          if(i==0){
+            description="Booking";
+          }
+          if(i==1 && this.data.DPInstallment==2){
+            description="Confirmation";
+          }
+          if(i==1 && this.data.DPInstallment==3){
+            description="Allocation";
+          }
+          if(i==2 && this.data.DPInstallment==3){
+            description="Confirmation";
+          }
+         
+          this.customInstallments.push({
+          dueDate: this.calculateFutureDate(this.customInstallments.length + 1),
+          description:description,
+          percentage:i>0?this.customInstallments[i-1].percentage+dppecentange:dppecentange,
+          actualpercentage:dppecentange,
+          amount:value,
+         
+
+        });
+        }
+      }
+  }
+  async addInstallments(){
+    if(this.data.DPInstallment==null || this.data.MonthlyInstallment==null || this.data.DPInstallment==0 || this.data.MonthlyInstallment==0 || this.data.DPValue==null || this.data.DPValue==0 || this.data.InstallmentValue==null || this.data.InstallmentValue==0  || this.data.PossessionMonth==null || this.data.PossessionMonth==0  || this.data.BeforePossessionMonth==null || this.data.BeforePossessionMonth==0  || this.data.BallonPaymentMode==null || this.data.BallonPaymentMode=='' ){
+      alert('Please enter valid installment details');
+      return;
+
+    }
+  await this.addDPInstallment();
+    if(this.data.MonthlyInstallment>0){
+      let installments=this.data.MonthlyInstallment - this.data.DPInstallment;
+        for (let i = 0; i < installments; i++) {
+         
+           let value=0;
+          let dppecentange=0;
+          if(this.data.DPType=="1"){
+            dppecentange=this.data.InstallmentValue;
+           value=this.data.Areavalue*dppecentange/100;            
+          }
+          else if(this.data.DPType=="2"){
+            value=this.data.InstallmentValue;
+           dppecentange=value/this.data.Areavalue*100;            
+          }
+          if(this.data.PossessionMonth==this.customInstallments.length + 1){
+            if(this.customInstallments[this.customInstallments.length-1].percentage!=70){
+
+            }
+          }
+          this.customInstallments.push({
+          amount: value,
+          dueDate: this.calculateFutureDate(this.customInstallments.length + 1),
+           percentage:this.customInstallments[this.customInstallments.length-1].percentage+dppecentange,
+          description:"Installment "+(i + 1),
+          actualpercentage:dppecentange,
+        });
+        }
+        //    for (let i = 1; i < this.customInstallments.length; i++) {
+        //    let value=0;
+        //   let dppecentange=0;
+          
+        //   if(this.data.PossessionMonth==i){
+        //     if(this.customInstallments[i].percentage!=70){
+        //      let diff=70 - this.customInstallments[i].percentage;
+        //      if(diff>0){
+        //       if(this.data.BallonPaymentMode=="1"){
+        //         let percentage=((this.data.PossessionMonth-this.data.DPInstallment)/4).toFixed(0);
+        //         let ballonvalue=this.data.Areavalue*(parseFloat(percentage))/100;
+        //       }
+        //      } 
+        //     }
+        //   }
+         
+        // }
+
+
+// Assume customInstallments is already filled by your FIRST LOOP
+// This code starts AFTER that loop
+
+for (let i = 0; i < this.customInstallments.length; i++) {
+
+  if (this.data.PossessionMonth === i+1) {
+ debugger
+    const currentPercentage = this.customInstallments[i].percentage;
+    const diffTo70 = this.data.BeforePossessionMonth - currentPercentage;
+
+    /* ---------- 70% DISTRIBUTION (BEFORE / AT POSSESSION) ---------- */
+
+    if (diffTo70 > 0 && this.data.BallonPaymentMode === "1") {
+
+      const remainingMonths =
+        this.data.PossessionMonth - this.data.DPInstallment;
+
+      const quarters = Math.floor(remainingMonths / 3);
+      const perQuarterPercentage = diffTo70 / quarters;
+
+      const perQuarterAmount =
+        (this.data.Areavalue * perQuarterPercentage) / 100;
+
+      let quarterIndex = 0;
+
+      for (
+        let j = this.data.DPInstallment+2;
+        j <= this.data.PossessionMonth && quarterIndex < quarters;
+        j += 3
+      ) {
+        this.customInstallments[j].amount += perQuarterAmount;
+        this.customInstallments[j].percentage += perQuarterPercentage;
+        this.customInstallments[j].actualpercentage += perQuarterPercentage;
+        quarterIndex++;
+      }
+       /* ---------- 30% DISTRIBUTION (AFTER POSSESSION) ---------- */
+
+    const afterPossession =
+      (this.customInstallments.length) - this.data.PossessionMonth;
+
+    if (afterPossession > 0) {
+
+      const perInstallmentPercentage = (100 - this.data.BeforePossessionMonth) / afterPossession;
+      const perInstallmentAmount =
+        (this.data.Areavalue * perInstallmentPercentage) / 100;
+
+      for (
+        let k = this.data.PossessionMonth;
+        k < this.customInstallments.length;
+        k++
+      ) {
+        this.customInstallments[k].amount = perInstallmentAmount;
+        this.customInstallments[k].percentage = perInstallmentPercentage;
+        this.customInstallments[k].actualpercentage = perInstallmentPercentage;
+      }
+    }
+    }
+     if (diffTo70 > 0 && this.data.BallonPaymentMode === "2") {
+
+      const remainingMonths =
+        this.data.PossessionMonth - this.data.DPInstallment;
+
+      const quarters = Math.floor(remainingMonths / 6);
+      const perQuarterPercentage = diffTo70 / quarters;
+
+      const perQuarterAmount =
+        (this.data.Areavalue * perQuarterPercentage) / 100;
+
+      let quarterIndex = 0;
+
+      for (
+        let j = this.data.DPInstallment+5;
+        j <= this.data.PossessionMonth && quarterIndex < quarters;
+        j += 6
+      ) {
+        this.customInstallments[j].amount += perQuarterAmount;
+        this.customInstallments[j].percentage += perQuarterPercentage;
+
+        quarterIndex++;
+      }
+
+       /* ---------- 30% DISTRIBUTION (AFTER POSSESSION) ---------- */
+
+    const afterPossession =
+      (this.customInstallments.length) - this.data.PossessionMonth;
+
+    if (afterPossession > 0) {
+
+      const perInstallmentPercentage = 30 / afterPossession;
+      const perInstallmentAmount =
+        (this.data.Areavalue * perInstallmentPercentage) / 100;
+
+      for (
+        let k = this.data.PossessionMonth;
+        k < this.customInstallments.length;
+        k++
+      ) {
+        this.customInstallments[k].amount = perInstallmentAmount;
+        this.customInstallments[k].percentage = perInstallmentPercentage;
+      }
+    }
+    }
+
+    if (diffTo70 > 0 && this.data.BallonPaymentMode === "3") {
+
+      const remainingMonths =
+        this.data.PossessionMonth - this.data.DPInstallment;
+
+      const quarters = Math.floor(remainingMonths / 12);
+      const perQuarterPercentage = diffTo70 / quarters;
+
+      const perQuarterAmount =
+        (this.data.Areavalue * perQuarterPercentage) / 100;
+
+      let quarterIndex = 0;
+
+      for (
+        let j = this.data.DPInstallment+11;
+        j <= this.data.PossessionMonth && quarterIndex < quarters;
+        j += 12
+      ) {
+        this.customInstallments[j].amount += perQuarterAmount;
+        this.customInstallments[j].percentage += perQuarterPercentage;
+
+        quarterIndex++;
+      }
+
+       /* ---------- 30% DISTRIBUTION (AFTER POSSESSION) ---------- */
+
+    const afterPossession =
+      (this.customInstallments.length) - this.data.PossessionMonth;
+
+    if (afterPossession > 0) {
+
+      const perInstallmentPercentage = 30 / afterPossession;
+      const perInstallmentAmount =
+        (this.data.Areavalue * perInstallmentPercentage) / 100;
+
+      for (
+        let k = this.data.PossessionMonth;
+        k < this.customInstallments.length;
+        k++
+      ) {
+        this.customInstallments[k].amount = perInstallmentAmount;
+        this.customInstallments[k].percentage = perInstallmentPercentage;
+      }
+    }
+    }
+
+   
+  }
+}
+debugger
+let runningAmount = 0;
+
+for (let i = 0; i < this.customInstallments.length; i++) {
+
+  runningAmount += this.customInstallments[i].amount;
+
+  // Safety: cap running amount at AreaValue
+  if (runningAmount > this.data.Areavalue.toString().replace(/,/g, '')) {
+    runningAmount = this.data.Areavalue.toString().replace(/,/g, '');
+  }
+
+  // Percentage derived from VALUE
+  this.customInstallments[i].percentage =
+    Number(((runningAmount / this.data.Areavalue.toString().replace(/,/g, '')) * 100).toFixed(2));
+}
+
+console.log(this.customInstallments);
+
+      }
+  }
     updateCustomPlan() {
+      if(this.data.DPInstallment==null || this.data.MonthlyInstallment==null){
+        alert('Please enter valid installment amounts');
+        return;
+      }
+      if(this.data.DPInstallment<0 || this.data.MonthlyInstallment<0){
+        alert('Installment amounts cannot be negative');
+        return;
+      }
+     
     const diff = this.customInstallmentCount - this.customInstallments.length;
     
     if (diff > 0) {
@@ -108,15 +407,57 @@ export class PaymentPlanComponent implements OnInit{
 
    calculatePercentages() {
     const total = this.getCustomTotal();
+    let value=0;
+    let percentage=0;
     this.customInstallments.forEach(installment => {
-      installment.percentage = (installment.amount / this.salesPrice) * 100;
+      value= (installment.amount.toString().replace(/,/g, '') / this.data.Areavalue.toString().replace(/,/g, '')) * 100;
+      percentage=percentage+value;
+      installment.percentage =percentage;
+      //
+      //installment.percentage =installment.percentage + value;
     });
     
-    this.totalError = Math.abs(total - this.salesPrice) > 1; // Allow for small rounding differences
+    this.totalError = Math.abs(total - this.data.Areavalue.toString().replace(/,/g, '')) > 1; // Allow for small rounding differences
+  }
+calculateAreaValue(event:any,type:string){
+  debugger
+  if(type=='Area'){
+  let value=event.target.value.toString().replace(/,/g, '');
+  if  (value=='' || isNaN(value)){
+    this.data.Areavalue=0;
+    return;
+  }
+  if(parseFloat(value)>this.installmentPlans[0]?.remainingArea){
+    alert('Entered area exceeds remaining area');
+    this.data.Area=0;
+    this.data.Areavalue=0;
+    event.target.value=0;
+    return;
+  }
+  this.data.Areavalue=value.toString().replace(/,/g, '') * (this.installmentPlans[0]?.costPerProperty);
+  }
+  else if(type=='Discount'){
+    let discount=event.target.value.toString().replace(/,/g, '');
+    if  (discount=='' || isNaN(discount)){
+      this.data.Discount=0;
+      this.data.Areavalue=this.data.Area * (this.installmentPlans[0]?.costPerProperty);
+
+      return;
+  }
+    if(parseFloat(discount)>100){
+      alert('Discount cannot be more than 100%');
+      event.target.value=0;
+      this.data.Discount=0;
+      this.data.Areavalue=this.data.Area * (this.installmentPlans[0]?.costPerProperty);
+      return;
+    }
+    this.data.Areavalue=(this.data.Area * (this.installmentPlans[0]?.costPerProperty)) - ((this.data.Area * (this.installmentPlans[0]?.costPerProperty)) * (discount/100));
   }
 
+    
+}
   getCustomTotal(): number {
-    return this.customInstallments.reduce((sum, item) => sum + (+item.amount || 0), 0);
+    return this.customInstallments.reduce((sum, item) => sum + (+item.amount.toString().replace(/,/g, '') || 0), 0);
   }
 
   getCustomTotalPercentage(): number {

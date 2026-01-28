@@ -7,7 +7,7 @@ import { Project } from '../../models/model-projects';
 import { RouterModule } from '@angular/router';
 import { PaymentPlanService } from '../../services/payment-plan.service';
 import { AuthService } from '../../services/auth.service';
-
+import { KeyValue } from '@angular/common';
 declare var bootstrap: any;
 @Component({
   selector: 'app-project-inventory',
@@ -16,7 +16,17 @@ declare var bootstrap: any;
 })
 export class ProjectInventoryComponent implements AfterViewInit {
   projectDetails: ProjectInventoryDetail[] = [];
-  groupedProjectDetails: { [blockName: string]: ProjectInventoryDetail[] } = {};
+ groupedProjectDetails: {
+  [blockSerialNo: number]: {
+    blockName: string;
+    items: ProjectInventoryDetail[];
+  };
+} = {};
+getAvailableArea(detail: any): number {
+  const area = Number(detail.areaName) || 0;
+  const sold = Number(detail.areaSold) || 0;
+  return area - sold;
+}
   selectedProject:  any;
   isSuperAdmin: boolean = false;
   // selectedDetail: ProjectInventoryDetail | null = null;
@@ -31,7 +41,9 @@ export class ProjectInventoryComponent implements AfterViewInit {
         salesPrice: 0,
         sNo: 0,
         srno: '',
-        financialYear: ''
+        financialYear: '',
+        blocksDetailsSerialNo:'',
+        propertyDetailsTitle:''
     };
 
   constructor(private projectService: ProjectService,
@@ -118,16 +130,41 @@ export class ProjectInventoryComponent implements AfterViewInit {
   // }
 
   groupByBlockName(): void {
-    this.groupedProjectDetails = this.projectDetails.reduce((acc, detail) => {
-      const blockName = detail.blockName || 'Unknown Block'; // Handle undefined blockName
-      if (!acc[blockName]) {
-        acc[blockName] = [];
-      }
-      acc[blockName].push(detail);
-      return acc;
-    }, {} as { [blockName: string]: ProjectInventoryDetail[] });
-  }
+  this.groupedProjectDetails = this.projectDetails
+    .slice()
+    .sort((a, b) => {
+      const aNo = Number(a.blocksDetailsSerialNo?.trim()) || 0;
+      const bNo = Number(b.blocksDetailsSerialNo?.trim()) || 0;
+      return aNo - bNo;
+    })
+    .reduce((acc, detail) => {
+      const blockNo = Number(detail.blocksDetailsSerialNo?.trim()) || 0;
+      const blockName = detail.blockName || `Block ${blockNo}`;
 
+      if (!acc[blockNo]) {
+        acc[blockNo] = {
+          blockName,
+          items: []
+        };
+      }
+
+      acc[blockNo].items.push(detail);
+      return acc;
+    }, {} as {
+      [blockSerialNo: number]: {
+        blockName: string;
+        items: ProjectInventoryDetail[];
+      };
+    });
+
+  console.log('Grouped Project Details:', this.groupedProjectDetails);
+  }
+blockKeyComparator = (
+  a: KeyValue<string, any>,
+  b: KeyValue<string, any>
+): number => {
+  return Number(a.key) - Number(b.key);
+};
   openModal(detail: ProjectInventoryDetail): void {
     this.selectedDetail = detail;
     const modalElement = document.getElementById('detailModal');

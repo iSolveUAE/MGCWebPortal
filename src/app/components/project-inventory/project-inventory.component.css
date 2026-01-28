@@ -39,15 +39,15 @@ h2 {
   color: #ffffff;
 }
 .available {
-  background-color:#0D7C66; 
-  color: #ffffff;
+  background-color:#ffffff; 
+  color: #585858;
 }
 .available h6{
 
-  color: #ffffff;
+  color: #585858;
 }
 .sold{
-  background-color:#C7253E; 
+  /* background-color:#C7253E;  */
   color: #ffffff;
 }
 
@@ -142,3 +142,72 @@ h2 {
     /* font-size: 0.9rem; /* Smaller font size for text */
   /* } */ 
 
+/* Custom Styles */
+.bg-gradient-primary {
+  background: linear-gradient(135deg, #4a6bdf 0%, #2c4ed8 100%);
+}
+
+.unit-card {
+  transition: all 0.3s ease;
+  border-width: 2px;
+}
+
+.unit-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.unit-card.cursor-pointer:hover {
+  cursor: pointer;
+}
+
+.border-available {
+  border-color: #198754 !important;
+}
+
+.border-sold {
+  border-color: #dc3545 !important;
+}
+
+.border-cancelled {
+  border-color: #ffc107 !important;
+}
+
+.status-badge {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.75rem;
+}
+
+.fs-7 {
+  font-size: 0.875rem;
+}
+
+.transition-all {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.opacity-75 {
+  opacity: 0.75;
+}
+
+.border-hover:hover {
+  border-color: #4a6bdf !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .row-cols-md-2 > * {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .card-header h2 {
+    font-size: 1.1rem;
+  }
+  
+  .unit-card {
+    margin-bottom: 1rem;
+  }
+}
