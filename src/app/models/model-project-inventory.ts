@@ -15,4 +15,5 @@ export interface ProjectInventoryDetail {
     costPerProperty?:number;
     areaSold?:number;
     propertyDetailsTitle?:string;
+    reservedArea?:number;
 }

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import pdfMakeModule from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 import { TDocumentDefinitions, StyleDictionary, Content, TableCell, Table } from 'pdfmake/interfaces';
+import { ConfigService } from './config.service';
 
 @Injectable({
   providedIn: 'root'
@@ -9,12 +10,21 @@ import { TDocumentDefinitions, StyleDictionary, Content, TableCell, Table } from
 
 export class PdfService {
      pdfMake: any;
-  constructor() {
+  constructor(private configService: ConfigService) {
     this.pdfMake = pdfMakeModule;
     this.pdfMake.vfs = pdfFonts.vfs;
+
   }
 
-  generatePaymentPlanPDF(data: any, installmentPlans: any[], customInstallments: any[]) {
+ async generatePaymentPlanPDF(data: any, installmentPlans: any[], customInstallments: any[], imageSrc: string) {
+    let logoBase64: string | null = null;
+  try {
+    logoBase64 = imageSrc ? await this.getBase64FromUrl(`${this.configService.getBaseUrl().replace('api','')}${installmentPlans[0]?.fileUpload}`) : null;
+  } catch (err) {
+    console.error('Failed to load image for PDF:', err);
+    logoBase64 = null;
+  }
+   //  const logoBase64 = await this.getBase64FromUrl(`${this.configService.getBaseUrl().replace('api','')}${installmentPlans[0]?.fileUpload}`);
     const docDefinition: TDocumentDefinitions = {
       pageSize: 'A4',
       pageMargins: [40, 60, 40, 60],
@@ -61,11 +71,17 @@ export class PdfService {
                 { text: data?.Area || '0', style: 'value' }
               ],
               [
+                { text: 'Gross Value:', style: 'label' },
+                 { text: this.formatNumber(data?.Area*installmentPlans[0]?.costPerProperty) || '0', style: 'value' },
                 { text: 'Discount (%):', style: 'label' },
-                { text: data?.Discount || '0%', style: 'value' },
-                { text: 'Net Price:', style: 'label' },
+                { text: data?.Discount || '0%', style: 'value' }
+              ],
+              [
+                { text: 'Discount Value:', style: 'label' },
+                { text: (data?.Area*installmentPlans[0]?.costPerProperty)*data?.Discount/100?this.formatNumber((data?.Area*installmentPlans[0]?.costPerProperty)*data?.Discount/100) : '0', style: 'value' },
+                { text: 'Net Value:', style: 'label' },
                 { 
-                  text: data?.Areavalue ? this.formatNumber(data.Areavalue) + ' PKR' : '0 PKR', 
+                  text: data?.Areavalue ? this.formatNumber(data.Areavalue) + '' : '0', 
                   style: 'netPrice'
                 }
               ]
@@ -154,7 +170,16 @@ export class PdfService {
             }
           },
           margin: [0, 20, 0, 0]
+        },
+    ...(logoBase64 ? [
+        { text: '', pageBreak: 'before' as const },
+        {
+          image: logoBase64,
+          width: 595.28,
+          height: 841.89,
+          absolutePosition: { x: 0, y: 0 }
         }
+      ] : [])
       ],
       styles: {
         header: {
@@ -211,26 +236,32 @@ export class PdfService {
           fontSize: 9
         }
       } as StyleDictionary,
-      footer: function(currentPage: number, pageCount: number) {
-        return {
-          columns: [
-            {
-              text: `Generated on ${new Date().toLocaleDateString()}`,
-              alignment: 'left',
-              fontSize: 8,
-              color: '#95a5a6',
-              margin: [40, 0, 0, 20]
-            },
-            {
-              text: `Page ${currentPage} of ${pageCount}`,
-              alignment: 'right',
-              fontSize: 8,
-              color: '#95a5a6',
-              margin: [0, 0, 40, 20]
-            }
-          ]
-        };
+ footer: (currentPage: number, pageCount: number) => {
+  return {
+    stack: [
+      
+      {
+        columns: [
+          {
+            text: `Generated on ${new Date().toLocaleDateString()}`,
+            alignment: 'left',
+            fontSize: 8,
+            color: '#95a5a6',
+            margin: [40, 0, 0, 0]
+          },
+          {
+            text: `Page ${currentPage} of ${pageCount}`,
+            alignment: 'right',
+            fontSize: 8,
+            color: '#95a5a6',
+            margin: [0, 0, 40, 0]
+          }
+        ]
       }
+    ],
+    margin: [0, 0, 0, 10]
+  };
+}
     };
 
     this.pdfMake.createPdf(docDefinition).open();
@@ -343,4 +374,15 @@ export class PdfService {
       maximumFractionDigits: 0
     });
   }
+
+  async getBase64FromUrl(url: string): Promise<string> {
+  const response = await fetch(url);
+  const blob = await response.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
 }

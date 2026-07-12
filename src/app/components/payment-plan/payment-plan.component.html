@@ -63,7 +63,7 @@
       </div>
       <div class="col-md-3 col-lg-3 col-sm-12 border border-1 p-2">
         
-          <span class="ms-1">{{ installmentPlans[0]?.remainingArea }}</span>
+          <span class="ms-1">{{ installmentPlans[0]?.remainingArea | number : "1.0-2" }}</span>
         
       </div>
        <div class="col-md-3 col-lg-3 col-sm-12 border border-1 p-2">
@@ -93,7 +93,17 @@
                 />
         
       </div>
-
+<div class="col-md-2 col-lg-2 col-sm-12 border border-1 p-2">
+        
+          <strong>Gross Price:</strong>
+         
+        
+      </div>
+      <div class="col-md-2 col-lg-2 col-sm-12 border border-1 p-2">
+        {{data.GrossValue | number : "1.0-0" }}
+        
+      </div>
+      
       <div class="col-md-2 col-lg-2 col-sm-12 border border-1 p-2">
         
           <strong>Discount (%):</strong>
@@ -113,7 +123,17 @@
       </div>
       <div class="col-md-2 col-lg-2 col-sm-12 border border-1 p-2">
         
-          <strong>Net Price:</strong>
+          <strong>Discount Value:</strong>
+         
+        
+      </div>
+      <div class="col-md-2 col-lg-2 col-sm-12 border border-1 p-2">
+        {{data.DiscountValue | number : "1.0-0" }}
+        
+      </div>
+      <div class="col-md-2 col-lg-2 col-sm-12 border border-1 p-2">
+        
+          <strong>Net Value:</strong>
          
         
       </div>
@@ -121,8 +141,27 @@
         {{data.Areavalue | number : "1.0-0" }}
         
       </div>
+
+       <div class="col-md-2 col-lg-2 col-sm-12 border border-1 p-2">
+        
+          <strong>Starting Month:</strong>
+         
+        
+      </div>
+      <div class="col-md-2 col-lg-2 col-sm-12 border border-1 p-2">
+         <input  type="date"  [(ngModel)]="data.StartingDate"   class="form-control fs-10-normal" />
+        
+      </div>
+      <!-- <div class="form-group mt-1">
+          <label class="col-form-label fs-10">Starting Month<span class="text-danger">*</span></label>
+          
+          <div class="">
+            <input  type="date"  [(ngModel)]="data.StartingDate"   class="form-control" />
+          </div>
+        </div> -->
       
     </div>
+    
     <!-- <table class="payment-table upper-table" id="customUperTable">
       <tr>
         <td  class="fs-10">Block</td>
@@ -170,7 +209,7 @@
       
      
       <tr>
-        <td>Net Price</td>
+        <td>Net Value</td>
         <td>PKR {{data.Areavalue | number : "1.0-0" }}</td>
       </tr>
       <tr>
@@ -193,6 +232,20 @@
           PKR)
         </div>
         <div class="row">
+          <div class="col-md-3 col-sm-12">
+  <div class="form-group mt-1">
+          <label class="col-form-label fs-10">Plan Type<span class="text-danger">*</span></label>
+          <div class="">
+           <select
+              [(ngModel)]="data.PlanType"
+              class="form-control form-select"
+            >
+              <option value="1">Regular</option>
+              <option value="2">Custom</option>
+              </select>
+          </div>
+        </div>
+</div>
 <div class="col-md-2 col-sm-12">
   <div class="form-group mt-1">
           <label class="col-form-label fs-10">No. of DPs<span class="text-danger">*</span></label>
@@ -202,7 +255,50 @@
               [(ngModel)]="data.DPInstallment"
               min="1"
               class="form-control"
+              (ngModelChange)="onDPInstallmentChange()"
+            />
+          </div>
+        </div>
+</div>
+<div class="col-md-2 col-sm-12" >
+  <div class="form-group mt-1">
+          <label class="col-form-label fs-10">1st DP(%)<span class="text-danger">*</span></label>
+          <div class="">
+            <input
+              type="number"
+              [(ngModel)]="data.FirstDP"
+              min="1"
+              (input)="calculateTotalDP()"
+              class="form-control"
               
+            />
+          </div>
+        </div>
+</div>
+<div class="col-md-2 col-sm-12">
+  <div class="form-group mt-1">
+          <label class="col-form-label fs-10">2nd DP(%)<span class="text-danger">*</span></label>
+          <div class="">
+            <input
+              type="number"
+              [(ngModel)]="data.SecondDP"
+              min="1"
+              class="form-control"
+              (input)="calculateTotalDP()"
+            />
+          </div>
+        </div>
+</div>
+<div class="col-md-2 col-sm-12">
+  <div class="form-group mt-1">
+          <label class="col-form-label fs-10">3rd DP(%)<span class="text-danger">*</span></label>
+          <div class="">
+            <input
+              type="number"
+              [(ngModel)]="data.ThirdDP"
+              min="1"
+              class="form-control"
+              (input)="calculateTotalDP()"
             />
           </div>
         </div>
@@ -212,7 +308,6 @@
           <label class="col-form-label fs-10">Amount Type<span class="text-danger">*</span></label>
           <div class="">
             <select
-              
               [(ngModel)]="data.DPType"
               class="form-control form-select"
             >
@@ -268,10 +363,10 @@
           </div>
         </div>
 </div> -->
-<div class="col-md-3 col-sm-12">
+<div class="col-md-3 col-sm-12"    *ngIf="data.PlanType==='2'">
   <div class="form-group mt-1">
-          <label class="col-form-label fs-10" *ngIf="data.DPType==='1'">Installment (%)<span class="text-danger">*</span></label>
-          <label class="col-form-label fs-10" *ngIf="data.DPType==='2'">Installment (Amount)<span class="text-danger">*</span></label>
+         
+          <label class="col-form-label fs-10" >Installment Amount<span class="text-danger">*</span></label>
           <div class="">
            <input
               type="number"
@@ -284,15 +379,16 @@
           </div>
         </div>
 </div>
-<div class="col-md-3 col-sm-12">
+<!-- <div class="col-md-3 col-sm-12"     *ngIf="data.PlanType==='2'">
   <div class="form-group mt-1">
           <label class="col-form-label fs-10">Starting Month<span class="text-danger">*</span></label>
+          
           <div class="">
             <input  type="date"  [(ngModel)]="data.StartingDate"   class="form-control" />
           </div>
         </div>
-</div>
-<div class="col-md-3 col-sm-12">
+</div> -->
+<div class="col-md-3 col-sm-12"  *ngIf="data.PlanType==='2'">
   <div class="form-group mt-1">
           <label class="col-form-label fs-10">Possession Month<span class="text-danger">*</span></label>
           <div class="">
@@ -307,7 +403,7 @@
         </div>
 </div>
 
-<div class="col-md-3 col-sm-12">
+<div class="col-md-3 col-sm-12"   *ngIf="data.PlanType==='2'">
   <div class="form-group mt-1">
           <label class="col-form-label fs-10">Before Possession %<span class="text-danger">*</span></label>
           <div class="">
@@ -322,7 +418,7 @@
         </div>
 </div>
 
-<div class="col-md-3 col-sm-12">
+<div class="col-md-3 col-sm-12"   *ngIf="data.PlanType==='2'">
   <div class="form-group mt-1">
           <label class="col-form-label fs-10">Ballon Payment Mode<span class="text-danger">*</span></label>
           <div class="">
@@ -349,7 +445,7 @@
   <div class="text-center mt-1">
           <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
           <button class="btn btn-primary mr-2" (click)="addInstallments()"><i class="bi bi-credit-card-2-front-fill"></i>
-            Calculate Payment Plan
+            Generate Payment Plan
           </button>
           </div>
         </div>
@@ -485,57 +581,79 @@
           *Registration through Cheque in the Name of: <b>Your Company Name</b>
       </div> -->
   <ng-template #standardView>
+ 
+     <div class="text-center mt-1">
+          <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
+          <button class="btn btn-primary mr-2" (click)="generateNormalPlan()"><i class="bi bi-credit-card-2-front-fill"></i>
+            Generate Payment Plan
+          </button>
+          </div>
+        </div>
+        <table class="table table-bordered mt-2">
+          <thead>
+            <tr>
+              <th   class="fs-10">Instl#</th>
+              <th   class="fs-10">Description</th>
+              <th   class="fs-10">Date</th>
+              <th   class="fs-10">Percentage</th>
+              <th   class="fs-10">Total Percentage</th>
+              <th   class="fs-10">Amount (PKR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let installment of customInstallments; let i = index">
+              <td>{{ i+1 }}</td>
+              <td>
+                <input
+                  type="text"
+                  [(ngModel)]="installment.description"
+                  class="form-control"
+                />
+              </td>
+              <td>
+                <input
+                  type="date"
+                  [(ngModel)]="installment.dueDate"
+                  class="form-control"
+                  
+                />
+              </td>
+              <td>{{ installment.actualpercentage | number : "1.2-2" }}%</td>
+              <td>{{ installment.percentage | number : "1.2-2" }}%</td>
+              <td>
+                <input
+                  type="text"
+                  appAccountingFormat
+                  [(ngModel)]="installment.amount"
+                  class="form-control"
+                  (change)="calculatePercentages()"
+                />
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4"><strong>Grand Total</strong></td>
+              <td>
+                <strong
+                  >{{ customInstallments[customInstallments.length-1].percentage | number : "1.2-2" }}%</strong
+                >
+              </td>
+              <td>
+                <strong>{{ getCustomTotal() | number : "1.0-0" }} PKR</strong>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="text-center mt-3">
+          <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
+          <button class="btn btn-primary mr-2" (click)="generatePDF()"><i class="fa fa-file-pdf-o"></i>
+            View as PDF
+          </button>
+          </div>
+        </div>
     <!-- Installment Plans Table -->
-    <table class="payment-table">
-      <thead>
-        <tr>
-          <th>Instl#</th>
-          <th>Description</th>
-          <th>Date</th>
-
-          <th>Percentage</th>
-          <th>Amount</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let plan of installmentPlans; let i = index">
-          <td>{{ plan.sNo }}</td>
-          <td>{{ plan.description }}</td>
-          <td>{{ installmentDates[i] | date : "dd-MMM-yyyy" }}</td>
-          <td>{{ formatDuePercentage(plan.due) }}</td>
-          <td>{{ plan.amount | number : "1.0-0" }} PKR</td>
-        </tr>
-      </tbody>
-      <!-- <tfoot>
-        <tr>
-          <td colspan="2"><strong>Grand Total</strong></td>
-          <td><strong>100%</strong></td>
-          <td>
-            <strong>{{ getTotalAmount() | number : "1.0-0" }} PKR</strong>
-          </td>
-        </tr>
-      </tfoot> -->
-    </table>
-    <table class="payment-table">
-      <thead style="visibility: collapse">
-        <tr>
-          <th>#</th>
-          <th>Description</th>
-          <th>Date</th>
-          <th>Percentage</th>
-          <th>Amount</th>
-        </tr>
-      </thead>
-      <tfoot>
-        <tr>
-          <td colspan="3"><strong>Grand Total</strong></td>
-          <td><strong>100%</strong></td>
-          <td>
-            <strong>{{ getTotalAmount() | number : "1.0-0" }} PKR</strong>
-          </td>
-        </tr>
-      </tfoot>
-    </table>
+ 
   </ng-template>
 </div>
 

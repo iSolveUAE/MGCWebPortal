@@ -29,10 +29,12 @@ export class RealtorComponent implements OnInit{
     OfficeImage: null,
     userType: '',
     socialLinks: [''],
-    email:''
+    email:'',
+    TeamId:0
   };
 
   businessPartners: any[] = [];
+  teams: any[] = [];
   socialLinks: string[]=[];
   isFreelancer: boolean = false;
   isSubmitting: boolean = false;
@@ -44,7 +46,7 @@ constructor(private realtorService: RealtorService, private router: Router,
 
 ngOnInit(): void {
 
-  this.loadBusinessPartners(); 
+  this.loadTeams(); 
 
   // Check for an existing ID in the route parameters for edit mode
   const realtorId = this.activatedRoute.snapshot.paramMap.get('id');
@@ -150,16 +152,20 @@ markAllAsTouched(form: NgForm) {
     });
 }
 
-private loadBusinessPartners(): void {
-  this.businessPartnerService.getBusinessPartners().subscribe((data: BusinessPartner[]) => {
+ loadBusinessPartners(teamid: string): void {
+  this.businessPartnerService.getBusinessPartnersByTeam(teamid).subscribe((data: BusinessPartner[]) => {
     this.businessPartners = data;
   });
 }
-
+private loadTeams(): void {
+  this.businessPartnerService.getTeams().subscribe((data: any[]) => {
+    this.teams = data;
+  });
+}
 onUserTypeChange(event: Event) {
     const target = event.target as HTMLSelectElement;
-    this.isFreelancer = target.value === 'freelancer';
-    this.isMarketingAgency = target.value === 'marketing';
+    this.isFreelancer = target.value === 'Freelancer';
+    this.isMarketingAgency = target.value === 'Marketing Agency';
   }
 
 

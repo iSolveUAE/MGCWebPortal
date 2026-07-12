@@ -65,6 +65,11 @@ downloadFile(srno: string, sNo: number,financialYear: string): Observable<Blob> 
     responseType: 'blob'
   });
 }
+downloadFloorFile(key: string): Observable<Blob> {
+  return this.http.get(`${this.projectInventoryApiUrl}/download?key=${key}`, {
+    responseType: 'blob'
+  });
+}
 
 getInstallmentPlans(serialNo: string, sNo?: number, srno?: string, financialYear?: string): Observable<InstallmentPlan[]> {
   const params = new HttpParams()

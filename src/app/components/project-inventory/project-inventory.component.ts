@@ -25,8 +25,15 @@ export class ProjectInventoryComponent implements AfterViewInit {
 getAvailableArea(detail: any): number {
   const area = Number(detail.areaName) || 0;
   const sold = Number(detail.areaSold) || 0;
-  return area - sold;
+   const reseved = Number(detail.reservedArea) || 0;
+  return area-reseved - sold;
 }
+blockOptions: string[] = [];
+propertyOptions: string[] = [];
+statusOptions: string[] = ['Available', 'Sold'];
+selectedBlock: string = 'ALL';
+selectedProperty: string = 'ALL';
+selectedStatus: string = 'ALL';
   selectedProject:  any;
   isSuperAdmin: boolean = false;
   // selectedDetail: ProjectInventoryDetail | null = null;
@@ -51,7 +58,21 @@ getAvailableArea(detail: any): number {
     private paymentPlanService : PaymentPlanService,private authService:AuthService
   ) { }
 
+prepareFilterOptions() {
+  const blocks = new Set<string>();
+  const properties = new Set<string>();
 
+  Object.values(this.groupedProjectDetails).forEach((block: any) => {
+    blocks.add(block.blockName);
+
+    block.items.forEach((item: any) => {
+      properties.add(item.propertyDetailsTitle);
+    });
+  });
+
+  this.blockOptions = Array.from(blocks);
+  this.propertyOptions = Array.from(properties);
+}
   ngOnInit(): void {
     const role = this.authService.getpartyType();
     this.isSuperAdmin = role === 'Super Admin';
@@ -157,8 +178,43 @@ getAvailableArea(detail: any): number {
       };
     });
 
-  console.log('Grouped Project Details:', this.groupedProjectDetails);
+this.prepareFilterOptions();
   }
+  get filteredGroupedProjectDetails() {
+  const result: any = {};
+
+  Object.keys(this.groupedProjectDetails).forEach((key:any) => {
+    const block = this.groupedProjectDetails[key];
+
+    // Block filter
+    if (this.selectedBlock !== 'ALL' && block.blockName !== this.selectedBlock) {
+      return;
+    }
+
+    // Item-level filtering
+    const filteredItems = block.items.filter((item: any) => {
+      const propertyMatch =
+        this.selectedProperty === 'ALL' ||
+        item.propertyDetailsTitle === this.selectedProperty;
+
+      const statusMatch =
+        this.selectedStatus === 'ALL' ||
+        item.status === this.selectedStatus;
+
+      return propertyMatch && statusMatch;
+    });
+
+    if (filteredItems.length > 0) {
+      result[key] = {
+        ...block,
+        items: filteredItems
+      };
+    }
+  });
+
+  return result;
+}
+
 blockKeyComparator = (
   a: KeyValue<string, any>,
   b: KeyValue<string, any>
@@ -187,7 +243,7 @@ blockKeyComparator = (
     });
   }
   goToPaymentPlan(projectSerialNo: string | undefined,button:string): void {
-   
+   debugger
 
     
     if (this.selectedDetail) {

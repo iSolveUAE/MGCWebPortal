@@ -22,7 +22,13 @@ export class BusinessPartnerService {
   getBusinessPartners(): Observable<any[]> {
     return this.http.get<any[]>(this.apiUrl);
 }
+  getBusinessPartnersByTeam(teamId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/TeamWiseEmployee?teamid=${teamId}`);
+}
 
+ getTeams(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/teams`);
+}
 getCommissionsByUserId(userId: string): Observable<Commissions> {
   return this.http.get<Commissions>(`${this.apiUrl}/user/${userId}`);
 }

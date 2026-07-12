@@ -14,4 +14,6 @@ export interface InstallmentPlan {
     blockName:string;
     propertyDescription:string;
     propertyDetailsTitle:string;
+    statusUpdationKey:string;
+    
   }

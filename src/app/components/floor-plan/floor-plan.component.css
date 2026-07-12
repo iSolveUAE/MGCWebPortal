@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap');
+
 .custom-button {
     background-color: #28a745; /* Green background */
     color: white; /* White text */
@@ -26,4 +28,98 @@
 .custom-button:focus {
     outline: none; /* Remove outline */
     box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.5); /* Add shadow for focus */
+}
+
+
+.table-modern thead th.bg-primary,
+.table-modern thead th.text-white,.table-modern-report thead th.bg-primary,
+.table-modern-report thead th.text-white,.table-modern-report tfoot th.bg-primary,
+.table-modern-report tfoot th.text-white {
+    background: transparent !important;
+    color: white !important;
+}
+
+/* Or use more specific selector */
+.table-modern thead tr th.bg-primary,.table-modern-report thead tr th.bg-primary,.table-modern-report tfoot tr th.bg-primary {
+    background: inherit !important;
+}
+
+/* Ensure the parent gradient shows through */
+.table-modern thead ,.table-modern-report thead,.table-modern-report tfoot {
+    background: linear-gradient(135deg, #304cb9 0%, #243a8c 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.table-modern thead th,.table-modern-report thead th,.table-modern-report tfoot th {
+    background: transparent !important;
+    color: white !important;
+}
+
+.table-modern {
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(48, 76, 185, 0.08);
+    background: white;
+}
+
+.table-modern thead {
+    background: linear-gradient(135deg, #304cb9 0%, #243a8c 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.table-modern thead::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s;
+}
+
+.table-modern thead:hover::before {
+    left: 100%;
+}
+
+.table-modern thead th {
+    color: white !important;
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border: none;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+
+.table-modern thead th i {
+    font-size: 0.7rem;
+    opacity: 0.9;
+    transition: transform 0.3s ease;
+}
+
+.table-modern thead th:hover i {
+    transform: translateY(-2px);
+}
+
+.table-modern tbody tr {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-bottom: 1px solid rgba(48, 76, 185, 0.05);
+}
+
+.table-modern tbody tr:hover {
+    background: linear-gradient(90deg, rgba(48, 76, 185, 0.03) 0%, rgba(48, 76, 185, 0.08) 100%);
+    transform: scale(1.01);
+    box-shadow: 0 4px 12px rgba(48, 76, 185, 0.1);
+}
+
+.table-modern tbody td {
+    padding: 1rem 0.75rem;
+    vertical-align: middle;
+    font-size: 0.75rem;
+    color: #2d3a53;
 }

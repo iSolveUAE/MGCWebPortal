@@ -1,4 +1,4 @@
-import { Component ,OnInit } from '@angular/core';
+import { Component ,OnInit,AfterViewInit } from '@angular/core';
 import { ProjectService } from '../../services/project-inventory.service';
 import { FloorPlanDetail } from '../../models/model-floor-plan';
 import { ColDef,GridApi,GridReadyEvent,ColGroupDef} from 'ag-grid-community';
@@ -41,7 +41,7 @@ export class FloorPlanComponent {
     wrapText: true, // Wrap Text
     autoHeight: true, // Adjust Cell Height to Fit Wrapped Text
   }
-
+table: any;
   constructor(private projectService: ProjectService,
     private paymentPlanService : PaymentPlanService,
     private configService: ConfigService
@@ -49,108 +49,187 @@ export class FloorPlanComponent {
     this.baseUrl = this.configService.getBaseUrl();
   }
   ngOnInit(): void {
-    if(localStorage.getItem('projectid')==null || localStorage.getItem('projectid')==undefined){
-      this.colDefs=  [
-          // { headerName: "Serial No", field: "serialNo", headerClass: 'custom-header' },
-          { headerName: "Property Description", field: "propertyDescription", headerClass: 'custom-header' },
-          { headerName: "Property Details Title", field: "propertyDetailsTitle", headerClass: 'custom-header' },
-          { headerName: "Block Name", field: "blockName", headerClass: 'custom-header' },
-          { headerName: "Area Name", field: "areaName", headerClass: 'custom-header' },
-          { headerName: "Cost Per Property", field: "costPerProperty", headerClass: 'custom-header' },
-          // { headerName: "Srno", field: "srno", headerClass: 'custom-header' },
-          { headerName: "Financial Year", field: "financialYear", headerClass: 'custom-header' },
-          { headerName: "Project Name", field: "projectName", headerClass: 'custom-header' },
-          // { headerName: "SNo", field: "sNo", headerClass: 'custom-header' },
-          { headerName: "Status", field: "status", headerClass: 'custom-header' },
-          { headerName: "Sales Price", field: "salesPrice", headerClass: 'custom-header' },
-          {
-          headerName: "File Status",
-    field: "fileUpload",
-    headerClass: 'custom-header',
-    cellRenderer: (params:any) => {
-        // Check if the fileUpload field is not null and not empty
-        if (params.value && params.value.trim() !== '') {
-            return 'File Uploaded';  // Display this message if a file exists
-        }
-        return 'No File';  // Display this message if no file exists
-    }
-  },
+  //   if(localStorage.getItem('projectid')==null || localStorage.getItem('projectid')==undefined){
+  //     this.colDefs=  [
+  //         // { headerName: "Serial No", field: "serialNo", headerClass: 'custom-header' },
+  //         { headerName: "Property Description", field: "propertyDescription", headerClass: 'custom-header' },
+  //         { headerName: "Property Details Title", field: "propertyDetailsTitle", headerClass: 'custom-header' },
+  //         { headerName: "Floor Name", field: "blockName", headerClass: 'custom-header' },
+  //         { headerName: "Area Name", field: "areaName", headerClass: 'custom-header' },
+  //         { headerName: "Cost Per Property", field: "costPerProperty", headerClass: 'custom-header' },
+  //         // { headerName: "Srno", field: "srno", headerClass: 'custom-header' },
+  //         { headerName: "Financial Year", field: "financialYear", headerClass: 'custom-header' },
+  //         { headerName: "Project Name", field: "projectName", headerClass: 'custom-header' },
+  //         // { headerName: "SNo", field: "sNo", headerClass: 'custom-header' },
+  //         { headerName: "Status", field: "status", headerClass: 'custom-header' },
+  //         { headerName: "Sales Price", field: "salesPrice", headerClass: 'custom-header' },
+  //         {
+  //         headerName: "File Status",
+  //   field: "fileUpload",
+  //   headerClass: 'custom-header',
+  //   cellRenderer: (params:any) => {
+  //       // Check if the fileUpload field is not null and not empty
+  //       if (params.value && params.value.trim() !== '') {
+  //           return 'File Uploaded';  // Display this message if a file exists
+  //       }
+  //       return 'No File';  // Display this message if no file exists
+  //   }
+  // },
          
-          {
-            headerName: 'Upload',
-            field: 'upload',
-            editable:false,
-            filter: false,
-            minWidth: 150,
-            cellStyle: { textAlign: 'center' } ,
-            cellRenderer: (params:any) => {
-              return  ` <button class="btn btn-primary" onclick="document.getElementById('fileUpload_${params.data.srno}_${params.data.sNo}_${params.data.financialYear}').click();">
-            Upload file
-          </button>
-          <input type="file" id="fileUpload_${params.data.srno}_${params.data.sNo}_${params.data.financialYear}" style="display: none;" onchange="onFileChange(event, '${params.data.srno}', '${params.data.financialYear}', ${params.data.sNo})" />
-                `;
-            }
-          },
+  //         {
+  //           headerName: 'Upload',
+  //           field: 'upload',
+  //           editable:false,
+  //           filter: false,
+  //           minWidth: 150,
+  //           cellStyle: { textAlign: 'center' } ,
+  //           cellRenderer: (params:any) => {
+  //             return  ` <button class="btn btn-primary" onclick="document.getElementById('fileUpload_${params.data.srno}_${params.data.sNo}_${params.data.financialYear}').click();">
+  //           Upload file
+  //         </button>
+  //         <input type="file" id="fileUpload_${params.data.srno}_${params.data.sNo}_${params.data.financialYear}" style="display: none;" onchange="onFileChange(event, '${params.data.srno}', '${params.data.financialYear}', ${params.data.sNo})" />
+  //               `;
+  //           }
+  //         },
 
-          // {
-          //   headerName: 'File Status',
-          //   field: 'fileUploaded',
-          //   editable: false,
-          //   filter: false,
-          //   minWidth: 150,
-          //   cellStyle: { textAlign: 'center' },
-          //   cellRenderer: (params: any) => {
-          //     if (params.value) {
-          //       return `<span style="color:green;">Uploaded</span>`;
-          //     } else {
-          //       return `<span style="color:red;">Not Uploaded</span>`;
-          //     }
-          //   }
-          // },
-          // {
-          //   headerName: 'Download',
-          //   field: 'fileUrl',
-          //   editable: false,
-          //   filter: false,
-          //   minWidth: 150,
-          //   cellStyle: { textAlign: 'center' },
-          //   cellRenderer: (params: any) => {
-          //     if (params.value) {
-          //       return `<a href="${params.value}" download>
-          //                 <button class="btn btn-secondary">Download</button>
-          //               </a>`;
-          //     } else {
-          //       return `<span>No File</span>`;
-          //     }
-          //   }
-          // }
+  //         // {
+  //         //   headerName: 'File Status',
+  //         //   field: 'fileUploaded',
+  //         //   editable: false,
+  //         //   filter: false,
+  //         //   minWidth: 150,
+  //         //   cellStyle: { textAlign: 'center' },
+  //         //   cellRenderer: (params: any) => {
+  //         //     if (params.value) {
+  //         //       return `<span style="color:green;">Uploaded</span>`;
+  //         //     } else {
+  //         //       return `<span style="color:red;">Not Uploaded</span>`;
+  //         //     }
+  //         //   }
+  //         // },
+  //         // {
+  //         //   headerName: 'Download',
+  //         //   field: 'fileUrl',
+  //         //   editable: false,
+  //         //   filter: false,
+  //         //   minWidth: 150,
+  //         //   cellStyle: { textAlign: 'center' },
+  //         //   cellRenderer: (params: any) => {
+  //         //     if (params.value) {
+  //         //       return `<a href="${params.value}" download>
+  //         //                 <button class="btn btn-secondary">Download</button>
+  //         //               </a>`;
+  //         //     } else {
+  //         //       return `<span>No File</span>`;
+  //         //     }
+  //         //   }
+  //         // }
           
-        ];
+  //       ];
   
-        this.loadFloorPlanDetails();
-      }
-      else{
-        this.colDefs=  [
-          // { headerName: "Serial No", field: "serialNo", headerClass: 'custom-header' },
-          { headerName: "Property Description", field: "propertyDescription", headerClass: 'custom-header' },
-          { headerName: "Property Details Title", field: "propertyDetailsTitle", headerClass: 'custom-header' },
-          { headerName: "Block Name", field: "blockName", headerClass: 'custom-header' },
-          { headerName: "Area Name", field: "areaName", headerClass: 'custom-header' },
-          { headerName: "Cost Per Property", field: "costPerProperty", headerClass: 'custom-header' },
-          // { headerName: "Srno", field: "srno", headerClass: 'custom-header' },
-          { headerName: "Financial Year", field: "financialYear", headerClass: 'custom-header' },
-          { headerName: "Project Name", field: "projectName", headerClass: 'custom-header' },
-          // { headerName: "SNo", field: "sNo", headerClass: 'custom-header' },
-          { headerName: "Status", field: "status", headerClass: 'custom-header' },
-          { headerName: "Sales Price", field: "salesPrice", headerClass: 'custom-header' },
+  //       this.loadFloorPlanDetails();
+  //     }
+  //     else{
+  //       this.colDefs=  [
+  //         // { headerName: "Serial No", field: "serialNo", headerClass: 'custom-header' },
+  //         { headerName: "Property Description", field: "propertyDescription", headerClass: 'custom-header' },
+  //         { headerName: "Property Details Title", field: "propertyDetailsTitle", headerClass: 'custom-header' },
+  //         { headerName: "Block Name", field: "blockName", headerClass: 'custom-header' },
+  //         { headerName: "Area Name", field: "areaName", headerClass: 'custom-header' },
+  //         { headerName: "Cost Per Property", field: "costPerProperty", headerClass: 'custom-header' },
+  //         // { headerName: "Srno", field: "srno", headerClass: 'custom-header' },
+  //         { headerName: "Financial Year", field: "financialYear", headerClass: 'custom-header' },
+  //         { headerName: "Project Name", field: "projectName", headerClass: 'custom-header' },
+  //         // { headerName: "SNo", field: "sNo", headerClass: 'custom-header' },
+  //         { headerName: "Status", field: "status", headerClass: 'custom-header' },
+  //         { headerName: "Sales Price", field: "salesPrice", headerClass: 'custom-header' },
          
           
-        ];
-        let id:number=parseInt("0"+localStorage.getItem('projectid'))
-        this.loadFloorPlanDetailsProjectWise(id);
+  //       ];
+  //       let id:number=parseInt("0"+localStorage.getItem('projectid'))
+  //       this.loadFloorPlanDetailsProjectWise(id);
        
-      }
+  //     }
   }
+
+ngAfterViewInit() {
+
+  $('#inventoryTable').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: {
+      url: `${this.configService.getBaseUrl()}/ProjectInventory/getAll`,
+      type: 'POST',
+      contentType: 'application/json',
+      beforeSend: function (xhr) {
+        const token = localStorage.getItem('token');
+        if (token) {
+          xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+        }
+      },
+      data: function (d) {
+        return JSON.stringify({
+          draw: d.draw,
+          start: d.start,
+          length: d.length,
+          searchValue: d.search.value,
+          sortColumn: d.order.length ? d.columns[d.order[0].column].data : null,
+          sortDirection: d.order.length ? d.order[0].dir : 'asc'
+        });
+      }
+    },
+    columns: [
+      { data: 'projectName' },
+      { data: 'propertyDescription' },
+      { data: 'propertyDetailsTitle' },
+      { data: 'blockName' },
+      { data: 'costPerProperty' },
+      { data: 'salesPrice' },
+      { data: 'status' },
+      {
+        data: 'fileUpload',
+        render: function (data: any, type: any, row: any, meta: any) {
+          if (data != "0" && data != null && data != "") {
+            return `<span style="color:green;">Uploaded</span>`;
+          }
+          return `<span style="color:red;">Not Uploaded</span>`;
+        }
+      },
+      {
+  className: 'text-center',
+  data: 'statusUpdationKey',
+  render: function (data: any, type: any, row: any, meta: any) {
+    if (data != "0" && data != null && data != "") {
+      return `<button class="btn btn-primary upload-btn"
+                 data-status-updation-key="${row.statusUpdationKey}">
+          Upload file
+        </button>
+        <input type="file" class="file-upload-input" style="display: none;" />`;
+    }
+    return '';
+  }
+}
+    ]
+  });
+
+  // Bind once — delegated to the table body, so it works for rows redrawn on paging/search too
+  const tableBody = $('#inventoryTable tbody');
+
+  tableBody.off('click', '.upload-btn').on('click', '.upload-btn', (e) => {
+    const button = $(e.currentTarget);
+    button.siblings('.file-upload-input').trigger('click');
+  });
+
+ tableBody.off('change', '.file-upload-input').on('change', '.file-upload-input', (e) => {
+  const input = e.currentTarget as HTMLInputElement;
+  const button = $(input).siblings('.upload-btn');
+  const srno = button.data('statusUpdationKey'); // jQuery correctly maps this to data-status-updation-key
+
+  this.onFileChange(e as unknown as Event, srno, '', 0);
+});
+}
+
+ 
   loadFloorPlanDetailsProjectWise(id:number): void {
     this.projectService.getProjectInventoryDetails(id).subscribe({
       next: (data) => {
@@ -206,6 +285,7 @@ export class FloorPlanComponent {
   }
 
   onFileChange(event: Event, srno: string, financialYear: string, sNo: number): void {
+    debugger;
     console.log('File selected event triggered');
     const fileInput = event.target as HTMLInputElement;
     if (fileInput.files && fileInput.files.length > 0) {
@@ -231,9 +311,9 @@ export class FloorPlanComponent {
 
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('Srno', srno);
-    formData.append('FinancialYear', financialYear);
-    formData.append('SNo', sNo.toString());
+    formData.append('StatusUpdationKey', srno);
+    formData.append('FinancialYear', 'financialYear');
+    formData.append('SNo','1');
 
     console.log('Uploading file with data:', { srno, financialYear, sNo }); // Add this line
 

@@ -132,7 +132,7 @@ error: (err)=>{
   loadRealtors(): void {
     this.realtorService.getAllRealtors().subscribe(realtors => {
       this.realtors = realtors;
-     
+     console.log("realtors",this.realtors);
     });
   }
 
