@@ -1,4 +1,4 @@
-import { Component,OnInit } from '@angular/core';
+import { Component,OnInit, ViewChild } from '@angular/core';
 import { RequestsService } from '../../services/requests-service.service';
 import { BDMChangeRequest } from '../../models/model-bdm-change-request';
 import { Realtor } from '../../models/model-realtor';
@@ -32,8 +32,20 @@ export class RequestsComponent implements OnInit {
   port: null,
   username: '',
   password: ''
-  }
-
+  };
+  @ViewChild('toast') toastElement: any;
+  
+  
+  selectedRealtor: any = null;
+  currentAction: string = ''; // 'approve', 'decline', 'delete'
+  
+  declineSubmitted: boolean = false;
+  
+  // Toast properties
+  toastClass: string = '';
+  toastIcon: string = '';
+  toastTitle: string = '';
+  toastMessage: string = '';
   constructor(private requestsService: RequestsService,private bdmChangeRequestService: BdmChangeRequestService,
     private eventReportService: EventReportService,
     private realtorService: RealtorService,private configService: ConfigService) {
@@ -62,17 +74,8 @@ getSmtpSettings(): void {
 }
 
 // In your component.ts file
-getRealtorStatusText(approved: boolean | null): string {
-  if (approved === true) return 'Approved';
-  if (approved === false) return 'Declined';
-  return 'Pending'; // This covers null and undefined
-}
 
-getRealtorBadgeClass(approved: boolean | null): string {
-  if (approved === true) return 'bg-success';
-  if (approved === false) return 'bg-danger';
-  return 'bg-warning text-dark'; // This covers null and undefined
-}
+
 
 
 saveSmtpEmail():void {
@@ -216,11 +219,7 @@ openDeclineModal(id:number) {
 }
  
 
-  deleteRealtor(id: number): void {
-    this.realtorService.deleteRealtor(id).subscribe(() => {
-      this.loadRealtors(); // Refresh the list
-    });
-  }
+  
 
   fetchRequests(): void {
     this.requestsService.getAllRequests().subscribe(
@@ -246,6 +245,309 @@ openDeclineModal(id:number) {
   }
 
 
+  // Open confirmation modal
+  openConfirmModal(realtor: any, action: string): void {
+    this.selectedRealtor = realtor;
+    this.currentAction = action;
+    this.declineReason = '';
+    this.declineSubmitted = false;
+    
+    // Use Bootstrap's modal API
+    const modalElement = document.getElementById('confirmModal');
+    if (modalElement) {
+      const modal = new (window as any).bootstrap.Modal(modalElement);
+      modal.show();
+    }
+  }
 
+  // Get modal header class based on action
+  getModalHeaderClass(): string {
+    switch (this.currentAction) {
+      case 'approve':
+        return 'bg-success';
+      case 'decline':
+        return 'bg-danger';
+      case 'delete':
+        return 'bg-warning';
+      default:
+        return 'bg-primary';
+    }
+  }
+
+  // Get modal icon based on action
+  getModalIcon(): string {
+    switch (this.currentAction) {
+      case 'approve':
+        return 'fa-check-circle me-2';
+      case 'decline':
+        return 'fa-times-circle me-2';
+      case 'delete':
+        return 'fa-exclamation-triangle me-2';
+      default:
+        return 'fa-info-circle me-2';
+    }
+  }
+
+  // Get modal title
+  getModalTitle(): string {
+    switch (this.currentAction) {
+      case 'approve':
+        return 'Confirm Approval';
+      case 'decline':
+        return 'Confirm Decline';
+      case 'delete':
+        return 'Confirm Delete';
+      default:
+        return 'Confirm Action';
+    }
+  }
+
+  // Get confirmation icon class
+  getConfirmationIconClass(): string {
+    switch (this.currentAction) {
+      case 'approve':
+        return 'confirmation-approve';
+      case 'decline':
+        return 'confirmation-decline';
+      case 'delete':
+        return 'confirmation-delete';
+      default:
+        return 'confirmation-approve';
+    }
+  }
+
+  // Get confirmation icon
+  getConfirmationIcon(): string {
+    switch (this.currentAction) {
+      case 'approve':
+        return 'fa-check-circle';
+      case 'decline':
+        return 'fa-times-circle';
+      case 'delete':
+        return 'fa-exclamation-triangle';
+      default:
+        return 'fa-question-circle';
+    }
+  }
+
+  // Get confirmation message
+  getConfirmationMessage(): string {
+    switch (this.currentAction) {
+      case 'approve':
+        return 'Are you sure you want to approve this realtor?';
+      case 'decline':
+        return 'Are you sure you want to decline this realtor?';
+      case 'delete':
+        return 'Are you sure you want to delete this realtor? This action cannot be undone.';
+      default:
+        return 'Are you sure you want to perform this action?';
+    }
+  }
+
+  // Get confirm button class
+  getConfirmButtonClass(): string {
+    switch (this.currentAction) {
+      case 'approve':
+        return 'btn-success';
+      case 'decline':
+        return 'btn-danger';
+      case 'delete':
+        return 'btn-warning';
+      default:
+        return 'btn-primary';
+    }
+  }
+
+  // Get confirm button icon
+  getConfirmButtonIcon(): string {
+    switch (this.currentAction) {
+      case 'approve':
+        return 'fa-check me-1';
+      case 'decline':
+        return 'fa-times me-1';
+      case 'delete':
+        return 'fa-trash me-1';
+      default:
+        return 'fa-check me-1';
+    }
+  }
+
+  // Get confirm button text
+  getConfirmButtonText(): string {
+    switch (this.currentAction) {
+      case 'approve':
+        return 'Yes, Approve';
+      case 'decline':
+        return 'Yes, Decline';
+      case 'delete':
+        return 'Yes, Delete';
+      default:
+        return 'Confirm';
+    }
+  }
+
+  // Confirm the action
+  confirmAction(): void {
+    if (this.currentAction === 'decline' && !this.declineReason) {
+      this.declineSubmitted = true;
+      return;
+    }
+
+    switch (this.currentAction) {
+      case 'approve':
+        this.approveRealtor(this.selectedRealtor);
+        break;
+      case 'decline':
+        this.declineRealtor(this.selectedRealtor);
+        break;
+      case 'delete':
+        this.deleteRealtor(this.selectedRealtor);
+        break;
+    }
+
+    // Close modal
+    const modalElement = document.getElementById('confirmModal');
+    if (modalElement) {
+      const modal = (window as any).bootstrap.Modal.getInstance(modalElement);
+      if (modal) {
+        modal.hide();
+      }
+    }
+  }
+
+  // Approve realtor
+  approveRealtor(realtor: any): void {
+    debugger
+     this.realtorService.updateRealtor(realtor.serialNo,'True',realtor).subscribe(() => {
+      this.fetchRequests(); // Refresh the list after approval
+      console.log('Approving realtor:', realtor.serialNo);
+    
+    // Update the realtor status locally
+    realtor.approved = 'True';
+    
+    // Show success toast
+    this.showToast(
+      'toast-success',
+      'fa-check-circle',
+      'Success',
+      `${realtor.realtorName} has been approved successfully.`
+    );
+    });
+    
+    
+    // You would typically make an API call here
+    // this.realtorService.updateRealtorStatus(realtor.serialNo, 'True').subscribe(...)
+  }
+
+  // Decline realtor
+  declineRealtor(realtor: any): void {
+    if (!this.declineReason) return;
+    
+    // Your API call to decline realtor with reason
+    console.log('Declining realtor:', realtor.serialNo, 'Reason:', this.declineReason);
+    
+    // Update the realtor status locally
+    realtor.approved = 'False';
+    realtor.declineReason = this.declineReason;
+    
+    // Show success toast
+    this.showToast(
+      'toast-error',
+      'fa-times-circle',
+      'Declined',
+      `${realtor.realtorName}'s application has been declined.`
+    );
+    
+    // You would typically make an API call here
+    // this.realtorService.declineRealtor(realtor.serialNo, this.declineReason).subscribe(...)
+  }
+
+  // Delete realtor
+  deleteRealtor(realtor: any): void {
+     this.realtorService.deleteRealtor(realtor.serialNo).subscribe(() => {
+      this.loadRealtors(); // Refresh the list
+      console.log('Deleting realtor:', realtor.serialNo);
+    
+    // Remove from local array
+    const index = this.realtors.indexOf(realtor);
+    if (index > -1) {
+      this.realtors.splice(index, 1);
+    }
+    
+    // Show success toast
+    this.showToast(
+      'toast-error',
+      'fa-trash-alt',
+      'Deleted',
+      `${realtor.realtorName} has been deleted successfully.`
+    );
+    });
+   
+  }
+
+  // Show toast notification
+  showToast(toastClass: string, icon: string, title: string, message: string): void {
+    this.toastClass = toastClass;
+    this.toastIcon = icon;
+    this.toastTitle = title;
+    this.toastMessage = message;
+    
+    // setTimeout(() => {
+    //   if (this.toastElement) {
+    //     const toast = new Toast(this.toastElement.nativeElement, {
+    //       autohide: true,
+    //       delay: 3000
+    //     });
+    //     toast.show();
+    //   }
+    // }, 100);
+  }
+
+  // Original methods
   
+
+  getRealtorBadgeClass(approved: any): string {
+    if (approved === 'True' || approved === true) {
+      return 'status-approved';
+    } else if (approved === 'False' || approved === false) {
+      return 'status-declined';
+    } else {
+      return 'status-pending';
+    }
+  }
+
+  getRealtorStatusText(approved: any): string {
+    if (approved === 'True' || approved === true) {
+      return 'Approved';
+    } else if (approved === 'False' || approved === false) {
+      return 'Declined';
+    } else {
+      return 'Pending';
+    }
+  }
+
+  getStatusIcon(approved: any): string {
+    if (approved === 'True' || approved === true) {
+      return 'fa-check-circle';
+    } else if (approved === 'False' || approved === false) {
+      return 'fa-times-circle';
+    } else {
+      return 'fa-clock';
+    }
+  }
+
+  getSocialPlatform(link: string): string {
+    if (link.includes('facebook.com')) return 'Facebook';
+    if (link.includes('instagram.com')) return 'Instagram';
+    if (link.includes('twitter.com') || link.includes('x.com')) return 'Twitter';
+    if (link.includes('linkedin.com')) return 'LinkedIn';
+    if (link.includes('youtube.com')) return 'YouTube';
+    
+    try {
+      const url = new URL(link);
+      return url.hostname.replace('www.', '');
+    } catch {
+      return link.length > 30 ? link.substring(0, 30) + '...' : link;
+    }
+  }
 }

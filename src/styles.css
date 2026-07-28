@@ -3,3 +3,50 @@
 @import 'ag-grid-community/styles/ag-theme-alpine.css';
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+/* Import Toastr styles */
+@import 'ngx-toastr/toastr.css';
+
+/* Custom Toastr styles (optional) */
+.ngx-toastr {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 8px !important;
+}
+
+.toast-success {
+  background-color: #51a351 !important;
+}
+.toast-error {
+  background-color: #bd362f !important;
+}
+.toast-info {
+  background-color: #2f96b4 !important;
+}
+.toast-warning {
+  background-color: #f89406 !important;
+}
+
+/* Confirmation icon styles for RequestsComponent */
+.confirmation-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.confirmation-approve {
+  background-color: rgba(25, 135, 84, 0.1);
+  color: #198754;
+}
+
+.confirmation-decline {
+  background-color: rgba(220, 53, 69, 0.1);
+  color: #dc3545;
+}
+
+.confirmation-delete {
+  background-color: rgba(255, 193, 7, 0.1);
+  color: #ffc107;
+}

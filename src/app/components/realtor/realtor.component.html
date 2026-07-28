@@ -40,7 +40,7 @@
 
             <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-3">
               <div class="form-group">
-                <label for="name">Name</label>
+                <label for="name">Realtor Name</label>
                 <input
                   type="text"
                   id="RealtorName"
@@ -151,11 +151,11 @@
                   name="officeAddress"
                   class="form-control"
                   [(ngModel)]="model.officeAddress"
-                  required
+                   [required]="model.userType !== 'Realtor'"
                   #officeAddress="ngModel"
                 />
                 <div
-                  *ngIf="
+                  *ngIf="model.userType!=='Realtor' &&
                     officeAddress.invalid &&
                     (officeAddress.dirty || officeAddress.touched)
                   "
@@ -177,13 +177,13 @@
                   name="companyName"
                   class="form-control"
                   [(ngModel)]="model.companyName"
-                  required
+                   [required]="model.userType !== 'Realtor'"
                   #companyName="ngModel"
                 />
 
                 <div
-                  *ngIf="
-                  model.userType!=='freelancer' && companyName.invalid &&
+                  *ngIf=" model.userType!=='Realtor' &&
+                   companyName.invalid &&
                     (companyName.dirty || companyName.touched)
                   "
                   class="alert-danger"
@@ -219,9 +219,12 @@
             <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 mb-3">
               <div class="form-group">
                 <label for="mgcTeam">Team</label>
-                <select
+                 <ng-select  id="mgcTeam" name="mgcTeam"
+                  #mgcTeam="ngModel" bindLabel="teamName" bindValue="teamID" [(ngModel)]="model.TeamId"
+                                            placeholder="Select Items" (change)="loadBusinessPartners(model.TeamId)" [items]="teams" [clearable]="false" ></ng-select>
+                <!-- <select
                   id="mgcTeam"
-                  class="form-control form-select"
+                  class="form-control form-select select2"
                   [(ngModel)]="model.TeamId"
                   name="mgcTeam"
                   #mgcTeam="ngModel"
@@ -234,7 +237,7 @@
                   >
                     {{ item.teamName }}
                   </option>
-                </select>
+                </select> -->
                 <div
                   *ngIf="
                     mgcTeam.invalid && (mgcTeam.dirty || mgcTeam.touched)
@@ -251,7 +254,10 @@
              <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 mb-3">
               <div class="form-group">
                 <label for="mgcAgent">Agent</label>
-                <select
+                 <ng-select  id="mgcAgent" name="mgcAgent"
+                  #mgcAgent="ngModel" bindLabel="businessPartnersName" bindValue="businessPartnersCode" [(ngModel)]="model.AgentId"
+                                            placeholder="Select Items"  [items]="businessPartners" [clearable]="false" ></ng-select>
+                <!-- <select
                   id="mgcAgent"
                   class="form-control form-select"
                   [(ngModel)]="model.AgentId"
@@ -265,7 +271,7 @@
                   >
                     {{ partner.businessPartnersName }}
                   </option>
-                </select>
+                </select> -->
                 <div
                   *ngIf="
                     mgcAgent.invalid && (mgcAgent.dirty || mgcAgent.touched)
@@ -301,6 +307,31 @@
                 >
                   <div *ngIf="cnicPhoto.errors?.['required']">
                     CNIC Photo is required.
+                  </div>
+                </div>
+              </div>
+            </div>
+              <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 mb-3">
+              <div class="form-group">
+                <label for="cnicPhoto">CNIC Back Photo</label>
+                <input
+                  type="file"
+                  id="CnicbackImage"
+                  name="CnicbackImage"
+                  class="form-control"
+                  (change)="onFileChange($event, 'CnicbackImage')"
+                  required
+                  #cnicbackPhoto="ngModel"
+                  [(ngModel)]="model.cnicbackPhoto"
+                />
+                <div
+                  *ngIf="
+                    cnicbackPhoto.invalid && (cnicbackPhoto.dirty || cnicbackPhoto.touched)
+                  "
+                  class="alert-danger"
+                >
+                  <div *ngIf="cnicbackPhoto.errors?.['required']">
+                    CNIC Back Photo is required.
                   </div>
                 </div>
               </div>

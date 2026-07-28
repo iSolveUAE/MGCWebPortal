@@ -43,7 +43,7 @@ import { JwtInterceptor } from './interceptors/jwt.interceptor';
 import { RequestsComponent } from './components/requests/requests.component';
 import { CustomPaymentPlanComponent } from './components/custom-payment-plan/custom-payment-plan.component';
 import { AccountingFormatDirective } from './directive/accounting-format.directive';
-
+import { NgSelectModule } from '@ng-select/ng-select';
 
 
 
@@ -98,8 +98,8 @@ import { AccountingFormatDirective } from './directive/accounting-format.directi
     NgxMaskDirective,
     NgxMaskPipe,
     AgGridAngular,
-    AccountingFormatDirective
-  
+    AccountingFormatDirective,
+   NgSelectModule,
     
    
     

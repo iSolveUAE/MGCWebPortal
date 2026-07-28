@@ -12,7 +12,8 @@ import Swal from 'sweetalert2';
 @Component({
   selector: 'app-realtor',
   templateUrl: './realtor.component.html',
-  styleUrl: './realtor.component.css'
+  styleUrl: './realtor.component.css',
+  standalone:false
 })
 export class RealtorComponent implements OnInit{
 
@@ -26,6 +27,7 @@ export class RealtorComponent implements OnInit{
     city: '',
     AgentId: '',
     CnicImage: null,
+     CnicbackImage: null,
     OfficeImage: null,
     userType: '',
     socialLinks: [''],
@@ -71,7 +73,10 @@ onFileChange(event: any, field: string) {
   const file = event.target.files[0];
   if (field === 'CnicImage') {
       this.model.CnicImageFile = file;
-  } else if (field === 'OfficeImage') {
+  } else if (field === 'CnicbackImage') {
+      this.model.CnicbackImageFile = file;
+  }
+  else if (field === 'OfficeImage') {
       this.model.OfficeImageFile = file;
   }
 }
@@ -83,26 +88,26 @@ markAllAsTouched(form: NgForm) {
   });
 }
 
-  onSubmit(realtorForm: NgForm) {
+ onSubmit(realtorForm: NgForm) {
 
-    // console.log('Realtor Data:', this.model);
-
-    console.log('Form Valid:', realtorForm.valid, 'Form Controls:', realtorForm.controls);
-
-    if (realtorForm.invalid) {
-      // Mark all controls as touched to show validation errors
-      this.markAllAsTouched(realtorForm);
-      return;
+  Object.keys(realtorForm.controls).forEach(key => {
+    const control = realtorForm.controls[key];  // ✅ use indexer, not .get()
+    if (control && control.invalid) {
+      console.log(`❌ ${key} is invalid`, control.errors);
     }
-    this.isSubmitting = true;
-    if(this.model.id === 0){
-      this.addRealtor();
-    } else{
-      this.updateRealtor(this.model.id);
-    }
-   
-    
+  });
+
+  if (realtorForm.invalid) {
+    this.markAllAsTouched(realtorForm);
+    return;
   }
+  this.isSubmitting = true;
+  if (this.model.id === 0) {
+    this.addRealtor();
+  } else {
+    this.updateRealtor(this.model.id);
+  }
+}
 
   addRealtor(): void{
    debugger
@@ -156,6 +161,7 @@ markAllAsTouched(form: NgForm) {
   this.businessPartnerService.getBusinessPartnersByTeam(teamid).subscribe((data: BusinessPartner[]) => {
     this.businessPartners = data;
   });
+  this.model.AgentId=0;
 }
 private loadTeams(): void {
   this.businessPartnerService.getTeams().subscribe((data: any[]) => {

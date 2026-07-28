@@ -406,6 +406,287 @@
           </table>
         </div>
       </div>
+
+<div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+  <!-- Enhanced Header -->
+  <div class="card-header bg-gradient-primary text-white py-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h3 class="card-title mb-0 fw-bold">
+          <i class="fas fa-user-check me-2"></i>Realtor Login Requests
+        </h3>
+        <p class="mb-0 small opacity-75 mt-1">Manage and review realtor applications</p>
+      </div>
+      <div class="d-flex gap-2">
+        <span class="badge bg-light text-primary fs-6 px-3 py-2">
+          {{ realtors.length }} Pending
+        </span>
+        <button class="btn btn-light btn-sm rounded-pill">
+          <i class="fas fa-filter me-1"></i>Filter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Body with Better Spacing -->
+  <div class="card-body p-0">
+    <!-- Responsive Table Container with Scrolling -->
+    <div class="table-responsive" style="max-height: 70vh; overflow-y: auto; overflow-x: auto;">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light sticky-top" style="position: sticky; top: 0; z-index: 10;">
+          <tr>
+            <th class="ps-4" style="min-width: 150px;">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-user text-primary"></i>
+                Name
+              </div>
+            </th>
+            <th style="min-width: 200px;">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-map-marker-alt text-primary"></i>
+                Office Address
+              </div>
+            </th>
+            <th style="min-width: 130px;">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-phone text-primary"></i>
+                Contact
+              </div>
+            </th>
+            <th style="min-width: 150px;">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-building text-primary"></i>
+                Company
+              </div>
+            </th>
+            <th style="min-width: 180px;">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-envelope text-primary"></i>
+                Email
+              </div>
+            </th>
+            <th class="text-center" style="min-width: 160px;">Documents</th>
+            <th style="min-width: 200px;">Decline Reason</th>
+            <th style="min-width: 150px;">Social Media</th>
+            <th class="text-center" style="min-width: 120px;">Status</th>
+            <th class="text-center pe-4" style="min-width: 200px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let realtor of realtors; let i = index" class="realtor-row">
+            <!-- Name -->
+            <td class="ps-4 fw-semibold">{{ realtor.realtorName }}</td>
+            
+            <!-- Office Address with Tooltip -->
+            <td>
+              <span class="text-truncate d-inline-block" style="max-width: 180px;" 
+                    [title]="realtor.officeAddress">
+                <i class="fas fa-location-dot text-muted me-1 small"></i>
+                {{ realtor.officeAddress }}
+              </span>
+            </td>
+            
+            <!-- Contact No -->
+            <td>
+              <a [href]="'tel:' + realtor.contactNo" class="text-decoration-none">
+                {{ realtor.contactNo }}
+              </a>
+            </td>
+            
+            <!-- Company Name -->
+            <td>
+              <span class="badge bg-light text-dark">
+                {{ realtor.companyName }}
+              </span>
+            </td>
+            
+            <!-- Email -->
+            <td>
+              <a [href]="'mailto:' + realtor.email" class="text-decoration-none text-truncate d-inline-block" 
+                 style="max-width: 150px;">
+                {{ realtor.email }}
+              </a>
+            </td>
+            
+            <!-- Documents with Preview -->
+            <td>
+              <div class="d-flex gap-2 justify-content-center">
+                <div class="document-preview" *ngIf="realtor.cnicImage; else noCNIC">
+                  <img
+                    [src]="getFullImageUrl(realtor.cnicImage)"
+                    alt="CNIC Document"
+                    class="document-thumbnail rounded-3 shadow-sm"
+                    (click)="openModal(getFullImageUrl(realtor.cnicImage))"
+                  />
+                  <div class="document-label">CNIC</div>
+                </div>
+                <ng-template #noCNIC>
+                  <div class="document-placeholder">
+                    <i class="fas fa-id-card text-muted"></i>
+                    <div class="document-label">No CNIC</div>
+                  </div>
+                </ng-template>
+
+                <div class="document-preview" *ngIf="realtor.officeImage; else noOffice">
+                  <img
+                    [src]="getFullImageUrl(realtor.officeImage)"
+                    alt="Office Image"
+                    class="document-thumbnail rounded-3 shadow-sm"
+                    (click)="openModal(getFullImageUrl(realtor.officeImage))"
+                  />
+                  <div class="document-label">Office</div>
+                </div>
+                <ng-template #noOffice>
+                  <div class="document-placeholder">
+                    <i class="fas fa-store text-muted"></i>
+                    <div class="document-label">No Office</div>
+                  </div>
+                </ng-template>
+              </div>
+            </td>
+            
+            <!-- Decline Reason -->
+            <td>
+              <div class="decline-reason" *ngIf="realtor.declineReason; else noReason">
+                <i class="fas fa-info-circle text-warning me-1"></i>
+                <span [title]="realtor.declineReason">
+                  {{ realtor.declineReason }}
+                </span>
+              </div>
+              <ng-template #noReason>
+                <span class="text-muted">-</span>
+              </ng-template>
+            </td>
+            
+            <!-- Social Media Links -->
+            <td>
+              <div class="social-links" *ngIf="realtor.socialLinks; else noSocial">
+                <div *ngFor="let link of realtor.socialLinks?.split(',')" class="social-link-item">
+                  <a [href]="link.trim()" target="_blank" rel="noopener noreferrer" 
+                     class="social-link">
+                    <i class="fas fa-external-link-alt me-1 small"></i>
+                    {{ getSocialPlatform(link.trim()) }}
+                  </a>
+                </div>
+              </div>
+              <ng-template #noSocial>
+                <span class="text-muted">No links</span>
+              </ng-template>
+            </td>
+            
+            <!-- Status Badge -->
+            <td class="text-center">
+              <span class="status-badge" [ngClass]="getRealtorBadgeClass(realtor.approved)">
+                <i class="fas" [ngClass]="getStatusIcon(realtor.approved)"></i>
+                {{ getRealtorStatusText(realtor.approved) }}
+              </span>
+            </td>
+            
+            <!-- Actions -->
+            <td class="text-center pe-4">
+              <div class="action-buttons">
+                <button
+                  (click)="openConfirmModal(realtor, 'approve')"
+                  class="btn btn-success btn-action"
+                  title="Approve Application"
+                >
+                  <i class="fas fa-check me-1"></i>Approve
+                </button>
+                <button
+                  (click)="openConfirmModal(realtor, 'decline')"
+                  class="btn btn-danger btn-action"
+                  title="Decline Application"
+                >
+                  <i class="fas fa-times me-1"></i>Decline
+                </button>
+                <button
+                  (click)="openConfirmModal(realtor, 'delete')"
+                  class="btn btn-outline-warning btn-action"
+                  title="Delete Application"
+                >
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header" [ngClass]="getModalHeaderClass()">
+        <h5 class="modal-title text-white" id="confirmModalLabel">
+          <i class="fas" [ngClass]="getModalIcon()"></i>
+          {{ getModalTitle() }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="text-center mb-4">
+          <div class="confirmation-icon mb-3" [ngClass]="getConfirmationIconClass()">
+            <i class="fas" [ngClass]="getConfirmationIcon()"></i>
+          </div>
+          <h6 class="fw-bold mb-2">{{ getConfirmationMessage() }}</h6>
+          <p class="text-muted mb-0" *ngIf="selectedRealtor">
+            <strong>{{ selectedRealtor.realtorName }}</strong> - {{ selectedRealtor.email }}
+          </p>
+        </div>
+        
+        <!-- Decline Reason Input (only for decline action) -->
+        <div class="mb-3" *ngIf="currentAction === 'decline'">
+          <label for="declineReason" class="form-label fw-semibold">
+            <i class="fas fa-comment-alt text-danger me-1"></i>Decline Reason *
+          </label>
+          <textarea 
+            class="form-control" 
+            id="declineReason" 
+            rows="3" 
+            [(ngModel)]="declineReason"
+            placeholder="Please provide a reason for declining this application..."
+            required
+          ></textarea>
+          <div class="invalid-feedback" *ngIf="!declineReason && declineSubmitted">
+            Please provide a reason for declining.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 justify-content-center gap-2 pb-4">
+        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">
+          <i class="fas fa-times me-1"></i>Cancel
+        </button>
+        <button 
+          type="button" 
+          class="btn px-4" 
+          [ngClass]="getConfirmButtonClass()"
+          (click)="confirmAction()"
+        >
+          <i class="fas" [ngClass]="getConfirmButtonIcon()"></i>
+          {{ getConfirmButtonText() }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success/Error Toast Notification -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div class="toast" [ngClass]="toastClass" role="alert" aria-live="assertive" aria-atomic="true" #toast>
+    <div class="toast-header">
+      <i class="fas" [ngClass]="toastIcon"></i>
+      <strong class="me-auto">{{ toastTitle }}</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+    <div class="toast-body">
+      {{ toastMessage }}
+    </div>
+  </div>
+</div>
+
     </div>
     <!-- Image Modal -->
     <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
